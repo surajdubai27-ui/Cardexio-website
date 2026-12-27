@@ -1,0 +1,31 @@
+# Dependencies and build output
+node_modules/
+.next/
+out/
+dist/
+build/
+.turbo/
+coverage/
+*.tsbuildinfo
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*service-account*.json
+*firebase-adminsdk*.json
+credentials*.json
+
+# Local databases, logs, and archives
+*.sqlite
+*.sqlite-*
+*.db
+*.log
+*.zip
+*.bak
+.DS_Store
+.vercel/
