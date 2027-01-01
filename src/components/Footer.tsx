@@ -85,6 +85,11 @@ export function Footer({ settings }: FooterProps) {
             </h3>
             <ul className="mt-4 space-y-2.5 text-sm text-[#b9aed4]">
               <li>
+                <Link href="/learn" className="hover:text-white">
+                  Student Portal
+                </Link>
+              </li>
+              <li>
                 <Link href="/privacy" className="hover:text-white">
                   Privacy Policy
                 </Link>
@@ -92,6 +97,26 @@ export function Footer({ settings }: FooterProps) {
               <li>
                 <Link href="/terms" className="hover:text-white">
                   Terms of Use
+                </Link>
+              </li>
+              <li>
+                <Link href="/subscription" className="hover:text-white">
+                  Subscription &amp; AutoPay
+                </Link>
+              </li>
+              <li>
+                <Link href="/refund" className="hover:text-white">
+                  Refund Policy
+                </Link>
+              </li>
+              <li>
+                <Link href="/cancellation" className="hover:text-white">
+                  Cancellation Policy
+                </Link>
+              </li>
+              <li>
+                <Link href="/support" className="hover:text-white">
+                  Contact &amp; Support
                 </Link>
               </li>
               <li>

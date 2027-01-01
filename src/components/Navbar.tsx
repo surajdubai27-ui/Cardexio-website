@@ -120,6 +120,12 @@ export function Navbar({ settings }: NavbarProps) {
           </div>
 
           <div className="hidden items-center gap-3 lg:flex">
+            <Link
+              href="/learn"
+              className="text-sm font-medium text-[#d4cceb] transition-colors hover:text-[#e6c687]"
+            >
+              Student Portal
+            </Link>
             <a
               href={settings.apkDownloadUrl}
               target="_blank"
@@ -193,6 +199,13 @@ export function Navbar({ settings }: NavbarProps) {
             >
               Support
             </a>
+            <Link
+              href="/learn"
+              onClick={() => setMenuOpen(false)}
+              className="rounded-xl border border-transparent px-4 py-3.5 font-display text-lg tracking-[0.08em] text-[#f5f3ff] transition-colors hover:border-[#a855f7]/25 hover:bg-[#130d24] hover:text-[#e6c687]"
+            >
+              Student Portal
+            </Link>
 
             <div className="mt-6 flex flex-col gap-3 border-t border-white/10 pt-6">
               <a

@@ -225,3 +225,38 @@ export const setupAdminSchema = z.object({
   password: z.string().min(12, "Admin password must be at least 12 characters").max(128),
   setupToken: z.string().trim().optional(),
 });
+
+export const studentRegisterSchema = z.object({
+  name: z.string().trim().min(2, "Please enter your name").max(80),
+  email: z.string().trim().email("Enter a valid email").max(120),
+  password: z.string().min(10, "Password must be at least 10 characters").max(128),
+  phone: z
+    .string()
+    .trim()
+    .max(20)
+    .optional()
+    .nullable()
+    .transform((v) => (v && v.length > 0 ? v : null))
+    .refine(
+      (v) => v === null || /^\+?[0-9\s\-()]{10,20}$/.test(v),
+      "Enter a valid phone number with country code"
+    ),
+});
+
+export const studentLoginSchema = z.object({
+  email: z.string().trim().email("Enter a valid email"),
+  password: z.string().min(1).max(128),
+});
+
+export const lessonInputSchema = z.object({
+  courseId: z.number().int().positive(),
+  title: z.string().trim().min(2).max(160),
+  contentText: z.string().trim().min(1).max(20000),
+  sortOrder: z.number().int().min(0).max(9999).default(0),
+  isPublished: z.boolean().default(true),
+});
+
+export const adminGrantSchema = z.object({
+  studentId: z.number().int().positive(),
+  courseId: z.number().int().positive(),
+});
