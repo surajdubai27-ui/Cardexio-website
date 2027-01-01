@@ -9,11 +9,11 @@ Evidence labels used throughout: **VERIFIED** = directly observed/tested in this
 | Repository | `https://github.com/surajdubai27-ui/Cardexio-website` |
 | Baseline `main` SHA | `732fda4ad1add578b1a3513b8352b9ccaf3fa73f` |
 | Delivery branch | `arena/6997f8c1-cardexio-website` (platform-pinned feature branch off `main`) |
-| Final branch SHA | see final handoff message after commit |
+| Final branch SHA | `d4397e14f6ecb4432d8ae2c9594ab81990988f24` (report-only follow-up commit may follow) |
 | Production URL | `https://cardexio-website.vercel.app/` (not deployed by this run) |
 | GitHub identity | `surajdubai27-ui` (`push: true`, `admin: true` via platform-managed `GH_TOKEN`) — **VERIFIED** |
 | Branch protection on `main` | **BLOCKED** (`403 Resource not accessible by integration` when reading protection API) |
-| PR URL | see final handoff message after PR creation |
+| PR URL | `https://github.com/surajdubai27-ui/Cardexio-website/pull/1` (open, targets `main`, not merged) |
 
 The platform pins this session to branch `arena/6997f8c1-cardexio-website`. Per platform branch rules, all work is committed and pushed on this feature branch (never on `main`), and the PR targets `main`.
 
@@ -119,8 +119,8 @@ Local HTTP smoke checks against `npm run dev` (exit 0 for all assertions): `/api
 
 | Check | Status |
 | --- | --- |
-| Feature branch pushed and remotely verified | see final handoff after push |
-| PR exists and targets `main` | see final handoff after PR creation |
+| Feature branch pushed and remotely verified | VERIFIED (`d4397e14f6ecb4432d8ae2c9594ab81990988f24` matches local HEAD and `git ls-remote`) |
+| PR exists and targets `main` | VERIFIED (`https://github.com/surajdubai27-ui/Cardexio-website/pull/1`, open, base `main`, not merged) |
 | `main` unchanged | VERIFIED (`732fda4ad1add578b1a3513b8352b9ccaf3fa73f`) |
 | Typecheck passed | VERIFIED |
 | Lint passed | VERIFIED |
