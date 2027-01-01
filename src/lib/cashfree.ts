@@ -125,7 +125,6 @@ export interface CashfreeCreateSubscriptionPayload {
     plan_type: "PERIODIC";
     plan_amount: number;
     plan_max_amount: number;
-    plan_max_cycles: number;
     plan_intervals: number;
     plan_currency: "INR";
     plan_interval_type: "MONTH";
@@ -141,6 +140,16 @@ export interface CashfreeCreateSubscriptionPayload {
     notification_channel: string[];
   };
   subscription_first_charge_time: string;
+  subscription_expiry_time: string;
+}
+
+/** Strict allowlist for amounts observed in signed payment events (paise). */
+export function isAllowedWebhookAmountPaise(amountPaise: number): boolean {
+  return (
+    amountPaise === 0 ||
+    amountPaise === CARDEXIO_MONTHLY_PLAN.authorizationAmountPaise ||
+    amountPaise === CARDEXIO_MONTHLY_PLAN.recurringAmountPaise
+  );
 }
 
 /** Strict server-side payload builder; rejects unknown plans and bad inputs. */
@@ -152,9 +161,11 @@ export function buildCreateSubscriptionPayload(
   if (!/^[A-Za-z0-9_-]{4,64}$/.test(input.subscriptionId)) {
     throw new Error("Invalid subscription ID.");
   }
-  const phone = (input.student.phone || "").replace(/[^\d]/g, "");
-  if (phone.length < 10 || phone.length > 15) {
-    throw new Error("A valid mobile number is required for UPI AutoPay.");
+  const rawPhone = input.student.phone || "";
+  const phone = rawPhone.replace(/[\s\-()]/g, "").replace(/^\+?91/, "");
+  // UPI AutoPay in INR requires an Indian 10-digit mobile number.
+  if (!/^[6-9]\d{9}$/.test(phone)) {
+    throw new Error("A valid 10-digit Indian mobile number is required for UPI AutoPay.");
   }
   if (!/^https:\/\//.test(input.returnUrl)) {
     throw new Error("Return URL must use HTTPS.");
@@ -173,36 +184,42 @@ export function buildCreateSubscriptionPayload(
   }
 
   // Cashfree stores IST timestamps; ISO 8601 with +05:30 is accepted.
-  const firstChargeIst = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Kolkata",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hour12: false,
-  })
-    .formatToParts(input.firstChargeAt)
-    .reduce<Record<string, string>>((acc, part) => {
-      acc[part.type] = part.value;
-      return acc;
-    }, {});
-  const firstChargeTime = `${firstChargeIst.year}-${firstChargeIst.month}-${firstChargeIst.day}T${firstChargeIst.hour}:${firstChargeIst.minute}:${firstChargeIst.second}+05:30`;
+  const formatIst = (date: Date): string => {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Kolkata",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: false,
+    })
+      .formatToParts(date)
+      .reduce<Record<string, string>>((acc, part) => {
+        acc[part.type] = part.value;
+        return acc;
+      }, {});
+    return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}:${parts.second}+05:30`;
+  };
+
+  // Per Cashfree docs, omitting plan_max_cycles keeps the mandate active until
+  // expiry or cancellation; subscription_expiry_time bounds its lifetime.
+  const expiry = new Date();
+  expiry.setFullYear(expiry.getFullYear() + 10);
 
   return {
     subscription_id: input.subscriptionId,
     customer_details: {
       customer_name: input.student.name.slice(0, 100),
       customer_email: input.student.email.slice(0, 120),
-      customer_phone: phone.slice(-10),
+      customer_phone: phone,
     },
     plan_details: {
       plan_name: "CARDEXIO Monthly Membership",
       plan_type: "PERIODIC",
       plan_amount: plan.recurringAmountPaise / 100,
       plan_max_amount: plan.recurringAmountPaise / 100,
-      plan_max_cycles: 0,
       plan_intervals: plan.intervals,
       plan_currency: plan.currency,
       plan_interval_type: plan.intervalType,
@@ -217,7 +234,8 @@ export function buildCreateSubscriptionPayload(
       return_url: input.returnUrl,
       notification_channel: ["EMAIL", "SMS"],
     },
-    subscription_first_charge_time: firstChargeTime,
+    subscription_first_charge_time: formatIst(input.firstChargeAt),
+    subscription_expiry_time: formatIst(expiry),
   };
 }
 

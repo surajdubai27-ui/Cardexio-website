@@ -51,7 +51,7 @@ export async function PATCH(req: NextRequest) {
         .where(eq(offers.slug, "first-course-free"));
     }
 
-    void recordAdminAudit({ adminUserId: auth.user.id, action: "patch_offer", targetType: "offer", targetId: null, ipHash: hashClientIp(req) });
+    await recordAdminAudit({ adminUserId: auth.user.id, action: "patch_offer", targetType: "offer", targetId: null, ipHash: hashClientIp(req) });
 
     return NextResponse.json({ ok: true });
   } catch (err) {

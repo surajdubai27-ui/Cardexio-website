@@ -12,6 +12,7 @@ import {
   applySubscriptionTransition,
   entitlementDecisionForState,
   getCashfreeEnvStatus,
+  isAllowedWebhookAmountPaise,
   mapProviderStatusToState,
   verifyCashfreeWebhookSignature,
   type SubscriptionState,
@@ -35,7 +36,7 @@ export type WebhookOutcome =
   | { status: "invalid_payload" }
   | { status: "duplicate" }
   | { status: "unknown_subscription" }
-  | { status: "illegal_transition" }
+  | { status: "stale_event" }
   | { status: "processed"; state: SubscriptionState; entitlement: string };
 
 function pickString(value: unknown): string | null {
@@ -116,23 +117,27 @@ export async function processVerifiedCashfreeWebhook(
     .update(input.rawBody)
     .digest("hex");
 
-  // Unique constraint on provider_event_id provides atomic deduplication.
-  const inserted = await db
-    .insert(paymentEvents)
-    .values({
-      providerEventId: providerEventId.slice(0, 200),
-      eventType: eventType.slice(0, 100),
-      providerSubscriptionId: providerSubscriptionId.slice(0, 120),
-      payloadHash,
-      status: "processed",
-    })
-    .onConflictDoNothing({ target: paymentEvents.providerEventId })
-    .returning({ id: paymentEvents.id });
-
-  if (inserted.length === 0) {
-    return { status: "duplicate" };
+  // Validate provider state and payment amount before writing any event row,
+  // so malformed events never poison the deduplication table.
+  const nextState = mapProviderStatusToState(providerStatus);
+  if (!nextState) {
+    return { status: "invalid_payload" };
   }
-  const eventRowId = inserted[0].id;
+
+  const currency = pickString(data.payment_currency) || pickString(data.currency);
+  if (currency && currency.toUpperCase() !== "INR") {
+    return { status: "invalid_payload" };
+  }
+  const amountRaw = data.payment_amount ?? data.amount;
+  const amountNumber = amountRaw === undefined || amountRaw === null ? NaN : Number(amountRaw);
+  if (amountRaw !== undefined && amountRaw !== null) {
+    if (!Number.isFinite(amountNumber) || amountNumber < 0) {
+      return { status: "invalid_payload" };
+    }
+    if (!isAllowedWebhookAmountPaise(Math.round(amountNumber * 100))) {
+      return { status: "invalid_payload" };
+    }
+  }
 
   const [sub] = await db
     .select()
@@ -142,29 +147,43 @@ export async function processVerifiedCashfreeWebhook(
     )
     .limit(1);
 
+  const currentState = sub
+    ? mapProviderStatusToState(sub.status) || "pending"
+    : null;
+  let updatedState: SubscriptionState | null = null;
+  if (currentState) {
+    try {
+      updatedState = applySubscriptionTransition(currentState, nextState);
+    } catch {
+      // Out-of-order / stale provider event: record and ignore without
+      // mutating subscription state or re-granting entitlements.
+    }
+  }
+
+  // Unique constraint on provider_event_id provides atomic deduplication.
+  const inserted = await db
+    .insert(paymentEvents)
+    .values({
+      providerEventId: providerEventId.slice(0, 200),
+      eventType: eventType.slice(0, 100),
+      providerSubscriptionId: providerSubscriptionId.slice(0, 120),
+      payloadHash,
+      status:
+        !sub || updatedState === null ? "ignored" : "processed",
+    })
+    .onConflictDoNothing({ target: paymentEvents.providerEventId })
+    .returning({ id: paymentEvents.id });
+
+  if (inserted.length === 0) {
+    return { status: "duplicate" };
+  }
+  const eventRowId = inserted[0].id;
+
   if (!sub) {
-    await db
-      .update(paymentEvents)
-      .set({ status: "ignored" })
-      .where(eq(paymentEvents.id, eventRowId));
     return { status: "unknown_subscription" };
   }
-
-  const nextState = mapProviderStatusToState(providerStatus);
-  if (!nextState) {
-    return { status: "invalid_payload" };
-  }
-
-  const currentState = mapProviderStatusToState(sub.status) || "pending";
-  let updatedState: SubscriptionState;
-  try {
-    updatedState = applySubscriptionTransition(currentState, nextState);
-  } catch {
-    await db
-      .update(paymentEvents)
-      .set({ status: "failed" })
-      .where(eq(paymentEvents.id, eventRowId));
-    return { status: "illegal_transition" };
+  if (updatedState === null) {
+    return { status: "stale_event" };
   }
 
   const now = new Date();
@@ -182,11 +201,6 @@ export async function processVerifiedCashfreeWebhook(
     })
     .where(eq(paymentSubscriptions.id, sub.id));
 
-  const amountRaw =
-    data.payment_amount ??
-    data.amount ??
-    sub.recurringAmountPaise / 100;
-  const amountNumber = Number(amountRaw);
   const amountPaise = Number.isFinite(amountNumber)
     ? Math.round(amountNumber * 100)
     : sub.recurringAmountPaise;

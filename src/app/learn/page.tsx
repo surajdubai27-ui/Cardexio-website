@@ -5,7 +5,7 @@ import { getEnrolledCoursesWithLessons } from "@/lib/entitlements";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { StudentPortal } from "@/components/StudentPortal";
-import { DEFAULT_PUBLIC_SETTINGS } from "@/lib/site-data";
+import { getPublicSiteData } from "@/lib/site-data";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -15,12 +15,15 @@ export const metadata: Metadata = {
 };
 
 export default async function LearnPage() {
-  const student = await getCurrentStudent();
+  const [{ settings }, student] = await Promise.all([
+    getPublicSiteData(),
+    getCurrentStudent(),
+  ]);
   const courses = student ? await getEnrolledCoursesWithLessons(student.id) : [];
 
   return (
     <div className="min-h-screen bg-[#050507] text-[#f5f3ff]">
-      <Navbar settings={DEFAULT_PUBLIC_SETTINGS} />
+      <Navbar settings={settings} />
       <main id="main-content" className="mx-auto max-w-5xl px-4 py-12 sm:px-6">
         <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#e6c687]">
           Student Workspace
@@ -40,7 +43,7 @@ export default async function LearnPage() {
           />
         </div>
       </main>
-      <Footer settings={DEFAULT_PUBLIC_SETTINGS} />
+      <Footer settings={settings} />
     </div>
   );
 }

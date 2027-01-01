@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
     }
 
     const [created] = await db.insert(lessons).values(parsed.data).returning();
-    void recordAdminAudit({
+    await recordAdminAudit({
       adminUserId: auth.user.id,
       action: "post_lessons",
       targetType: "lessons",

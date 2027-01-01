@@ -40,7 +40,7 @@ export async function PATCH(
     if (updated.length === 0) {
       return NextResponse.json({ error: "Inquiry not found." }, { status: 404 });
     }
-    void recordAdminAudit({ adminUserId: auth.user.id, action: "patch_inquiries", targetType: "inquiries", targetId: typeof id === "string" ? id : null, ipHash: hashClientIp(req) });
+    await recordAdminAudit({ adminUserId: auth.user.id, action: "patch_inquiries", targetType: "inquiries", targetId: typeof id === "string" ? id : null, ipHash: hashClientIp(req) });
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error("Update inquiry error:", err);
@@ -72,7 +72,7 @@ export async function DELETE(
     if (deleted.length === 0) {
       return NextResponse.json({ error: "Inquiry not found." }, { status: 404 });
     }
-    void recordAdminAudit({ adminUserId: auth.user.id, action: "delete_inquiries", targetType: "inquiries", targetId: typeof id === "string" ? id : null, ipHash: hashClientIp(req) });
+    await recordAdminAudit({ adminUserId: auth.user.id, action: "delete_inquiries", targetType: "inquiries", targetId: typeof id === "string" ? id : null, ipHash: hashClientIp(req) });
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error("Delete inquiry error:", err);

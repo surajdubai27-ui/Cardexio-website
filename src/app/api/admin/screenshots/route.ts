@@ -25,7 +25,7 @@ export async function POST(req: NextRequest) {
       .values(parsed.data)
       .returning();
 
-    void recordAdminAudit({ adminUserId: auth.user.id, action: "post_screenshots", targetType: "screenshots", targetId: null, ipHash: hashClientIp(req) });
+    await recordAdminAudit({ adminUserId: auth.user.id, action: "post_screenshots", targetType: "screenshots", targetId: null, ipHash: hashClientIp(req) });
 
     return NextResponse.json({ ok: true, screenshot: created }, { status: 201 });
   } catch (err) {
