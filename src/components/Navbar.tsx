@@ -21,12 +21,12 @@ interface NavbarProps {
 }
 
 const NAV_ITEMS = [
-  { label: "Home", href: "#home" },
-  { label: "Features", href: "#features" },
-  { label: "Courses", href: "#courses" },
-  { label: "Exclusive Offer", href: "#offer" },
-  { label: "About", href: "#about" },
-  { label: "FAQ", href: "#faq" },
+  { label: "Home", href: "/#home" },
+  { label: "Features", href: "/#features" },
+  { label: "Courses", href: "/#courses" },
+  { label: "Exclusive Offer", href: "/#offer" },
+  { label: "About", href: "/#about" },
+  { label: "FAQ", href: "/#faq" },
 ];
 
 export function Navbar({ settings }: NavbarProps) {
@@ -99,7 +99,7 @@ export function Navbar({ settings }: NavbarProps) {
           className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8"
         >
           <Link
-            href="#home"
+            href="/#home"
             className="focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e6c687] rounded-xl"
             aria-label="CARDEXIO Home"
           >
@@ -125,6 +125,12 @@ export function Navbar({ settings }: NavbarProps) {
               className="text-sm font-medium text-[#d4cceb] transition-colors hover:text-[#e6c687]"
             >
               Student Portal
+            </Link>
+            <Link
+              href="/subscription"
+              className="text-sm font-medium text-[#d4cceb] transition-colors hover:text-[#e6c687]"
+            >
+              Subscription
             </Link>
             <a
               href={settings.apkDownloadUrl}
@@ -192,19 +198,26 @@ export function Navbar({ settings }: NavbarProps) {
                 {item.label}
               </a>
             ))}
-            <a
-              href="#support"
+            <Link
+              href="/#support"
               onClick={() => setMenuOpen(false)}
               className="rounded-xl border border-transparent px-4 py-3.5 font-display text-lg tracking-[0.08em] text-[#f5f3ff] transition-colors hover:border-[#a855f7]/25 hover:bg-[#130d24] hover:text-[#e6c687]"
             >
               Support
-            </a>
+            </Link>
             <Link
               href="/learn"
               onClick={() => setMenuOpen(false)}
               className="rounded-xl border border-transparent px-4 py-3.5 font-display text-lg tracking-[0.08em] text-[#f5f3ff] transition-colors hover:border-[#a855f7]/25 hover:bg-[#130d24] hover:text-[#e6c687]"
             >
               Student Portal
+            </Link>
+            <Link
+              href="/subscription"
+              onClick={() => setMenuOpen(false)}
+              className="rounded-xl border border-transparent px-4 py-3.5 font-display text-lg tracking-[0.08em] text-[#f5f3ff] transition-colors hover:border-[#a855f7]/25 hover:bg-[#130d24] hover:text-[#e6c687]"
+            >
+              Subscription &amp; AutoPay
             </Link>
 
             <div className="mt-6 flex flex-col gap-3 border-t border-white/10 pt-6">
@@ -218,14 +231,14 @@ export function Navbar({ settings }: NavbarProps) {
                 <Download className="h-4 w-4" />
                 Download Android APK
               </a>
-              <a
-                href="#offer"
+              <Link
+                href="/#offer"
                 onClick={() => setMenuOpen(false)}
                 className="btn-gold-ghost inline-flex w-full items-center justify-center gap-2 rounded-2xl px-6 py-3.5 text-sm font-semibold uppercase tracking-[0.1em]"
               >
                 <Gift className="h-4 w-4" />
                 Claim Free Course
-              </a>
+              </Link>
               <p className="mt-2 text-center text-xs text-[#9e94b8]">
                 APK hosted externally on MediaFire.
               </p>
@@ -241,34 +254,34 @@ export function Navbar({ settings }: NavbarProps) {
         style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
       >
         <div className="grid grid-cols-5">
-          <a
-            href="#home"
+          <Link
+            href="/#home"
             className="flex flex-col items-center justify-center gap-1 py-2.5 text-[10px] font-medium text-[#b9aed4] transition-colors hover:text-[#e6c687]"
           >
             <Home className="h-4 w-4" />
             <span>Home</span>
-          </a>
-          <a
-            href="#offer"
+          </Link>
+          <Link
+            href="/#offer"
             className="flex flex-col items-center justify-center gap-1 py-2.5 text-[10px] font-medium text-[#e6c687]"
           >
             <Gift className="h-4 w-4" />
             <span>Offer</span>
-          </a>
-          <a
-            href="#courses"
+          </Link>
+          <Link
+            href="/#courses"
             className="flex flex-col items-center justify-center gap-1 py-2.5 text-[10px] font-medium text-[#b9aed4] transition-colors hover:text-[#e6c687]"
           >
             <BookOpen className="h-4 w-4" />
             <span>Courses</span>
-          </a>
-          <a
-            href="#faq"
+          </Link>
+          <Link
+            href="/#faq"
             className="flex flex-col items-center justify-center gap-1 py-2.5 text-[10px] font-medium text-[#b9aed4] transition-colors hover:text-[#e6c687]"
           >
             <HelpCircle className="h-4 w-4" />
             <span>FAQ</span>
-          </a>
+          </Link>
           <a
             href={settings.apkDownloadUrl}
             target="_blank"
