@@ -1,31 +1,23 @@
 import crypto from "crypto";
 import { cookies } from "next/headers";
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { adminSessions, adminUsers } from "@/db/schema";
 import { eq, gt, and, count } from "drizzle-orm";
+import { enforceSameOrigin, hashClientIp } from "@/lib/request-security";
+import { consumeRateLimit, rateLimitHeaders } from "@/lib/rate-limit";
+import { hashPassword, verifyPassword, verifyDummyPassword } from "@/lib/password";
+
+export { hashPassword, verifyPassword, verifyDummyPassword };
 
 const SESSION_COOKIE_NAME = "cardexio_admin_session";
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
-export function hashPassword(password: string): string {
-  const salt = crypto.randomBytes(16).toString("hex");
-  const derived = crypto.scryptSync(password, salt, 64).toString("hex");
-  return `${salt}:${derived}`;
+export async function deleteAdminSessionsForUser(userId: number): Promise<void> {
+  await db.delete(adminSessions).where(eq(adminSessions.userId, userId));
 }
 
-export function verifyPassword(password: string, storedHash: string): boolean {
-  const parts = storedHash.split(":");
-  if (parts.length !== 2) return false;
-  const [salt, keyHex] = parts;
-  if (!salt || !keyHex) return false;
-  const keyBuf = Buffer.from(keyHex, "hex");
-  const derivedBuf = crypto.scryptSync(password, salt, keyBuf.length);
-  if (keyBuf.length !== derivedBuf.length) return false;
-  return crypto.timingSafeEqual(keyBuf, derivedBuf);
-}
-
-function hashToken(rawToken: string): string {
+export function hashToken(rawToken: string): string {
   return crypto.createHash("sha256").update(rawToken).digest("hex");
 }
 
@@ -112,21 +104,53 @@ export async function getCurrentAdmin(): Promise<AdminSessionUser | null> {
   }
 }
 
-export async function requireAdminApi(): Promise<
+export async function requireAdminApi(
+  req?: NextRequest
+): Promise<
   | { ok: true; user: AdminSessionUser }
   | { ok: false; response: NextResponse }
 > {
+  if (req && req.method !== "GET" && req.method !== "HEAD") {
+    const originError = enforceSameOrigin(req);
+    if (originError) return { ok: false, response: originError };
+    const limited = await enforceAuthRateLimit(
+      `admin-mutate:${hashClientIp(req)}`,
+      120,
+      15 * 60 * 1000
+    );
+    if (limited) return { ok: false, response: limited };
+  }
   const user = await getCurrentAdmin();
   if (!user) {
     return {
       ok: false,
       response: NextResponse.json(
         { error: "Unauthorized. Admin sign-in required." },
-        { status: 401 }
+        { status: 401, headers: { "Cache-Control": "no-store" } }
       ),
     };
   }
   return { ok: true, user };
+}
+
+/** Shared rate-limit response for sensitive auth endpoints. */
+export async function enforceAuthRateLimit(
+  bucket: string,
+  limit: number,
+  windowMs: number
+): Promise<NextResponse | null> {
+  const result = await consumeRateLimit(bucket, limit, windowMs);
+  if (!result.allowed) {
+    return NextResponse.json(
+      {
+        error: result.degraded
+          ? "Sign-in is temporarily unavailable. Please try again later."
+          : "Too many attempts. Please wait before trying again.",
+      },
+      { status: result.degraded ? 503 : 429, headers: rateLimitHeaders(result) }
+    );
+  }
+  return null;
 }
 
 export async function getAdminUserCount(): Promise<number> {

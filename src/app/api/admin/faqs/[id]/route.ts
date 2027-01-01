@@ -3,13 +3,15 @@ import { db } from "@/db";
 import { faqs } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { requireAdminApi } from "@/lib/auth";
+import { recordAdminAudit } from "@/lib/audit";
+import { hashClientIp } from "@/lib/request-security";
 import { faqInputSchema } from "@/lib/validation";
 
 export async function PATCH(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
-  const auth = await requireAdminApi();
+  const auth = await requireAdminApi(req);
   if (!auth.ok) return auth.response;
 
   const { id } = await context.params;
@@ -36,6 +38,7 @@ export async function PATCH(
     if (updated.length === 0) {
       return NextResponse.json({ error: "FAQ not found." }, { status: 404 });
     }
+    void recordAdminAudit({ adminUserId: auth.user.id, action: "patch_faqs", targetType: "faqs", targetId: typeof id === "string" ? id : null, ipHash: hashClientIp(req) });
     return NextResponse.json({ ok: true, faq: updated[0] });
   } catch (err) {
     console.error("Update FAQ error:", err);
@@ -47,10 +50,10 @@ export async function PATCH(
 }
 
 export async function DELETE(
-  _req: NextRequest,
+  req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
-  const auth = await requireAdminApi();
+  const auth = await requireAdminApi(req);
   if (!auth.ok) return auth.response;
 
   const { id } = await context.params;
@@ -67,6 +70,7 @@ export async function DELETE(
     if (deleted.length === 0) {
       return NextResponse.json({ error: "FAQ not found." }, { status: 404 });
     }
+    void recordAdminAudit({ adminUserId: auth.user.id, action: "delete_faqs", targetType: "faqs", targetId: typeof id === "string" ? id : null, ipHash: hashClientIp(req) });
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error("Delete FAQ error:", err);

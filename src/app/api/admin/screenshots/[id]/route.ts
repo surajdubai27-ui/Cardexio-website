@@ -3,12 +3,14 @@ import { db } from "@/db";
 import { appScreenshots } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { requireAdminApi } from "@/lib/auth";
+import { recordAdminAudit } from "@/lib/audit";
+import { hashClientIp } from "@/lib/request-security";
 
 export async function DELETE(
-  _req: NextRequest,
+  req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
-  const auth = await requireAdminApi();
+  const auth = await requireAdminApi(req);
   if (!auth.ok) return auth.response;
 
   const { id } = await context.params;
@@ -25,6 +27,7 @@ export async function DELETE(
     if (deleted.length === 0) {
       return NextResponse.json({ error: "Screenshot not found." }, { status: 404 });
     }
+    void recordAdminAudit({ adminUserId: auth.user.id, action: "delete_screenshots", targetType: "screenshots", targetId: typeof id === "string" ? id : null, ipHash: hashClientIp(req) });
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error("Delete screenshot error:", err);

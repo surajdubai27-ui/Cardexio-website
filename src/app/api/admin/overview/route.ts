@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import {
   siteSettings,
@@ -15,8 +15,8 @@ import { parseJsonArray, type SocialLinkItem } from "@/lib/site-data";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
-  const auth = await requireAdminApi();
+export async function GET(req: NextRequest) {
+  const auth = await requireAdminApi(req);
   if (!auth.ok) return auth.response;
 
   try {

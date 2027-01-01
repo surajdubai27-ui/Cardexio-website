@@ -3,10 +3,12 @@ import { db } from "@/db";
 import { offers } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { requireAdminApi } from "@/lib/auth";
+import { recordAdminAudit } from "@/lib/audit";
+import { hashClientIp } from "@/lib/request-security";
 import { offerUpdateSchema } from "@/lib/validation";
 
 export async function PATCH(req: NextRequest) {
-  const auth = await requireAdminApi();
+  const auth = await requireAdminApi(req);
   if (!auth.ok) return auth.response;
 
   try {
@@ -48,6 +50,8 @@ export async function PATCH(req: NextRequest) {
         .set(values)
         .where(eq(offers.slug, "first-course-free"));
     }
+
+    void recordAdminAudit({ adminUserId: auth.user.id, action: "patch_offer", targetType: "offer", targetId: null, ipHash: hashClientIp(req) });
 
     return NextResponse.json({ ok: true });
   } catch (err) {
