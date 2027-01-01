@@ -1,46 +1,74 @@
 # CARDEXIO Official Website
 
-A mobile-first official website and admin workspace built with **Next.js App Router, PostgreSQL, Drizzle ORM, and server-side admin sessions**. This project intentionally uses PostgreSQL only. It does not initialize or connect to Firebase.
+Mobile-first official website, student learning portal, and admin workspace built with **Next.js App Router, TypeScript, PostgreSQL, Drizzle ORM, Zod, and Tailwind CSS**. PostgreSQL is the only datastore; Firebase is not integrated or initialized.
 
 ## Requirements
 
-- Node.js 20.9 or newer (use a current supported LTS release)
-- PostgreSQL 14 or newer
+- Node.js 20.9+ (22 LTS recommended)
+- PostgreSQL 14+
 - npm
 
 ## Local setup
 
-1. Install dependencies: `npm install`
-2. Copy `.env.example` to `.env.local` and set `DATABASE_URL`.
+1. `npm install` (uses the committed `package-lock.json`)
+2. Copy `.env.example` to `.env.local` and set `DATABASE_URL` and `NEXT_PUBLIC_SITE_URL`.
 3. Apply the schema: `npm run db:push`
-4. (Optional) Set `ADMIN_EMAIL`, `ADMIN_PASSWORD` (12+ characters), and `ADMIN_NAME`, then run `npm run db:seed` to create the initial admin and default public content.
+4. (Optional but recommended) Set `ADMIN_EMAIL`, `ADMIN_PASSWORD` (12+ characters), and `ADMIN_NAME`, then run `npm run db:seed` to create the first admin and default public content. Do not commit `.env.local`.
 5. Start development: `npm run dev`
 
-Open `http://localhost:3000`. Admin sign-in is at `/admin/login`.
+Open `http://localhost:3000`. Admin sign-in: `/admin/login`. Student portal: `/learn`.
+
+Android / Termux workflow: install Node.js 22 LTS and PostgreSQL via `pkg install`, run the same `npm install`, `npm run db:push`, `npm run db:seed`, and `npm run dev` commands from this directory. Use a managed PostgreSQL instance with TLS for anything beyond local testing.
 
 ## Scripts
 
-- `npm run dev` - development server
-- `npm run build` - production build
-- `npm run start` - production server
-- `npm run lint` - ESLint
-- `npm run typecheck` - TypeScript check
-- `npm run db:push` - apply Drizzle schema to PostgreSQL
-- `npm run db:seed` - seed defaults and optionally create the first admin
+| Script | Purpose |
+| --- | --- |
+| `npm run dev` | Development server |
+| `npm run build` | Production build |
+| `npm run start` | Production server |
+| `npm run typecheck` | TypeScript check |
+| `npm run lint` | ESLint |
+| `npm test` | Vitest unit tests |
+| `RUN_DB_TESTS=true npm test` | Unit + local PostgreSQL integration tests |
+| `npm run db:push` | Apply additive Drizzle schema to PostgreSQL |
+| `npm run db:seed` | Seed neutral defaults and optionally create the first admin |
 
-## Deployment
+## Routes
 
-Deploy as a **Next.js Node.js application** on a host that supports persistent PostgreSQL connections. Configure `DATABASE_URL` and `NEXT_PUBLIC_SITE_URL` in the host's environment settings, then run `npm run db:push` and `npm run db:seed` once against the production database. Do not commit `.env.local` or any database credentials. Use a managed PostgreSQL provider with TLS and connection limits suitable for serverless deployments.
+- Public: `/`, `/courses/[slug]`, `/privacy`, `/terms`, `/subscription`, `/refund`, `/cancellation`, `/support`
+- Student: `/learn` (registration/login, verified enrollments, lessons)
+- Admin: `/admin`, `/admin/login`
+- Health: `/api/health` (returns success only when PostgreSQL responds)
+- Auth: `/api/auth/{login,logout,session,setup}`, `/api/student/{register,login,logout,session,enrollments}`
+- Payments (disabled by default): `/api/payments/{status,create-subscription,webhook}`
+- Admin APIs: `/api/admin/*`, including `/api/admin/lessons` and `/api/admin/grants`
 
-The application health endpoint is `/api/health`; it returns success only when PostgreSQL can execute a simple query.
+## Security model
 
-## Admin security notes
+- Salted scrypt password hashing for admins and students; SHA-256 hashed random session tokens in PostgreSQL; HttpOnly, SameSite=Lax cookies with 7-day expiry and rotation on sign-in.
+- PostgreSQL-backed distributed fixed-window rate limiting (`rate_limit_buckets`), failing closed if the database is unavailable. In-memory limiters are not used as a production guarantee.
+- Same-origin/CSRF checks (`Origin`, `Referer`, `Sec-Fetch-Site`) on state-changing browser requests.
+- Transaction advisory lock and rate limiting on initial admin setup to prevent bootstrap races.
+- Generic login errors and equivalent dummy scrypt work for unknown accounts to reduce enumeration.
+- Admin mutation audit logs (`admin_audit_logs`) with pseudonymous daily-hashed IP addresses; raw IPs are never stored.
+- Content-Security-Policy and hardened response headers in production. Note: `script-src` currently includes `'unsafe-inline'` because Next.js App Router uses inline bootstrap scripts; nonce-based strict CSP remains a hardening opportunity.
+- Host/WAF rate limiting is still recommended at the edge for `/api/auth/login` and `/api/auth/setup`.
 
-- Admin passwords are stored as salted scrypt hashes.
-- Session tokens are random, stored hashed in PostgreSQL, and sent in HttpOnly, SameSite=Lax cookies.
-- `ADMIN_SETUP_TOKEN` is optional and protects the one-time HTTP setup endpoint. Prefer creating the initial admin through the seed script. Keep `ALLOW_INITIAL_ADMIN_SETUP` disabled in production.
-- Use a strong unique admin password and restrict database access. Add host-level rate limiting/WAF protection to `/api/auth/login` and `/api/auth/setup` before exposing the admin login publicly.
+## Learning platform and data integrity
+
+Student accounts, lessons, enrollments (`admin_grant` or `verified_payment` only), subscription state, payment ledger, and webhook event deduplication are defined in `src/db/schema.ts`. Browser redirects or query parameters never unlock lessons; `/api/courses/[slug]/lessons` verifies an active enrollment server-side. Active paid membership grants access to all currently published catalog courses; administrator grants can target individual courses via `/api/admin/grants`.
+
+## Cashfree readiness (NOT ACTIVE)
+
+Official Cashfree Subscriptions API `2025-01-01` supports the proposed model: PERIODIC ₹99 monthly plan, `authorization_details.authorization_amount: 1`, and `subscription_first_charge_time` ~7 days later. Webhook signature verification uses `Base64(HMAC-SHA256(x-webhook-timestamp + rawBody, secret))` with a 5-minute replay window and `x-idempotency-header`/event-ID deduplication.
+
+**Payments, AutoPay, and production webhooks are disabled in code.** Sandbox testing requires all `CASHFREE_*` variables plus `CASHFREE_ENABLED=true` and `CASHFREE_ENV=sandbox`. `CASHFREE_ENV=production` is explicitly blocked pending adult account-holder approval. No real charge, mandate, KYC, or live webhook activation has been performed.
+
+## Legal drafts
+
+`/privacy`, `/terms`, `/subscription`, `/refund`, `/cancellation`, and `/support` are drafts marked **DRAFT / OWNER APPROVAL REQUIRED** with explicit placeholders for legal business name, adult account holder, support contacts, address, refund conditions, and jurisdiction. They are not legal advice or verified compliance.
 
 ## Content accuracy
 
-The database seeds neutral placeholders only. Add verified courses, screenshots, prices, support contacts, social links, and redeem information from the admin workspace. The website does not claim to validate or redeem codes in the Android app. Review `/privacy` and `/terms` for your actual legal and operational practices before launch.
+The database seeds neutral placeholders only. Add verified courses, lessons, screenshots, prices, support contacts, social links, and redeem information from `/admin`. Review `AEGIS_X_REPORT.md` for the full audit, test evidence, and owner approval gates.
