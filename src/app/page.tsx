@@ -17,7 +17,16 @@ export default async function HomePage() {
   return (
     <div className="min-h-screen overflow-x-hidden bg-[#050507] text-[#f5f3ff]">
       <Navbar settings={data.settings} />
-      <main>
+      <main id="main-content">
+        {!data.databaseAvailable && (
+          <div
+            role="status"
+            className="border-b border-amber-400/30 bg-amber-500/10 px-4 py-3 text-center text-xs text-amber-100"
+          >
+            Live course and offer information is temporarily unavailable. Showing
+            safe default information — please retry shortly.
+          </div>
+        )}
         <HeroSection settings={data.settings} />
         <OfferSection offer={data.offer} settings={data.settings} />
         <DownloadSection settings={data.settings} />

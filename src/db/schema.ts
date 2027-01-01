@@ -5,6 +5,8 @@ import {
   text,
   boolean,
   timestamp,
+  index,
+  uniqueIndex,
 } from "drizzle-orm/pg-core";
 
 export const adminUsers = pgTable("admin_users", {
@@ -130,6 +132,182 @@ export const supportInquiries = pgTable("support_inquiries", {
   status: text("status").notNull().default("new"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
+
+// ---------------------------------------------------------------------------
+// Additive AEGIS-X schema (Phase C/D/E). All new tables are additive; existing
+// production rows and columns are untouched.
+// ---------------------------------------------------------------------------
+
+export const adminAuditLogs = pgTable(
+  "admin_audit_logs",
+  {
+    id: serial("id").primaryKey(),
+    adminUserId: integer("admin_user_id").references(() => adminUsers.id, {
+      onDelete: "set null",
+    }),
+    action: text("action").notNull(),
+    targetType: text("target_type").notNull(),
+    targetId: text("target_id"),
+    metadataJson: text("metadata_json").notNull().default("{}"),
+    ipHash: text("ip_hash"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [index("admin_audit_logs_created_at_idx").on(table.createdAt)]
+);
+
+/** PostgreSQL-backed rate-limit buckets so limits work across serverless instances. */
+export const rateLimitBuckets = pgTable("rate_limit_buckets", {
+  key: text("key").primaryKey(),
+  hits: integer("hits").notNull().default(0),
+  windowStart: timestamp("window_start", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+});
+
+export const students = pgTable("students", {
+  id: serial("id").primaryKey(),
+  email: text("email").notNull().unique(),
+  name: text("name").notNull(),
+  phone: text("phone"),
+  passwordHash: text("password_hash").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const studentSessions = pgTable(
+  "student_sessions",
+  {
+    id: text("id").primaryKey(), // SHA-256 hash of raw session token
+    studentId: integer("student_id")
+      .notNull()
+      .references(() => students.id, { onDelete: "cascade" }),
+    expiresAt: timestamp("expires_at").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [index("student_sessions_student_id_idx").on(table.studentId)]
+);
+
+export const lessons = pgTable(
+  "lessons",
+  {
+    id: serial("id").primaryKey(),
+    courseId: integer("course_id")
+      .notNull()
+      .references(() => courses.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    contentText: text("content_text").notNull(),
+    sortOrder: integer("sort_order").notNull().default(0),
+    isPublished: boolean("is_published").notNull().default(true),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (table) => [index("lessons_course_id_idx").on(table.courseId)]
+);
+
+/** Deduplication ledger for signed Cashfree webhook events. */
+export const paymentEvents = pgTable("payment_events", {
+  id: serial("id").primaryKey(),
+  providerEventId: text("provider_event_id").notNull().unique(),
+  eventType: text("event_type").notNull(),
+  providerSubscriptionId: text("provider_subscription_id"),
+  payloadHash: text("payload_hash").notNull(),
+  status: text("status").notNull().default("processed"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const paymentSubscriptions = pgTable(
+  "payment_subscriptions",
+  {
+    id: serial("id").primaryKey(),
+    studentId: integer("student_id")
+      .notNull()
+      .references(() => students.id, { onDelete: "cascade" }),
+    provider: text("provider").notNull().default("cashfree"),
+    providerSubscriptionId: text("provider_subscription_id").notNull().unique(),
+    planCode: text("plan_code").notNull(),
+    status: text("status").notNull().default("pending"),
+    authorizationAmountPaise: integer("authorization_amount_paise")
+      .notNull()
+      .default(100),
+    recurringAmountPaise: integer("recurring_amount_paise")
+      .notNull()
+      .default(9900),
+    currency: text("currency").notNull().default("INR"),
+    firstChargeAt: timestamp("first_charge_at", { withTimezone: true }),
+    nextDebitAt: timestamp("next_debit_at", { withTimezone: true }),
+    currentPeriodStart: timestamp("current_period_start", { withTimezone: true }),
+    currentPeriodEnd: timestamp("current_period_end", { withTimezone: true }),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (table) => [
+    index("payment_subscriptions_student_id_idx").on(table.studentId),
+    index("payment_subscriptions_status_idx").on(table.status),
+  ]
+);
+
+export const paymentLedger = pgTable(
+  "payment_ledger",
+  {
+    id: serial("id").primaryKey(),
+    subscriptionId: integer("subscription_id")
+      .notNull()
+      .references(() => paymentSubscriptions.id, { onDelete: "cascade" }),
+    providerPaymentId: text("provider_payment_id"),
+    eventType: text("event_type").notNull(),
+    amountPaise: integer("amount_paise").notNull(),
+    currency: text("currency").notNull().default("INR"),
+    status: text("status").notNull(),
+    eventId: integer("event_id").references(() => paymentEvents.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [index("payment_ledger_subscription_id_idx").on(table.subscriptionId)]
+);
+
+/**
+ * Course entitlement table. `source` must be `admin_grant` or
+ * `verified_payment`; browser redirects never create an active row.
+ */
+export const enrollments = pgTable(
+  "enrollments",
+  {
+    id: serial("id").primaryKey(),
+    studentId: integer("student_id")
+      .notNull()
+      .references(() => students.id, { onDelete: "cascade" }),
+    courseId: integer("course_id")
+      .notNull()
+      .references(() => courses.id, { onDelete: "cascade" }),
+    status: text("status").notNull().default("active"),
+    source: text("source").notNull(),
+    grantedByEventId: integer("granted_by_event_id").references(
+      () => paymentEvents.id,
+      { onDelete: "set null" }
+    ),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    revokedAt: timestamp("revoked_at"),
+  },
+  (table) => [
+    uniqueIndex("enrollments_student_course_uidx").on(
+      table.studentId,
+      table.courseId
+    ),
+    index("enrollments_student_status_idx").on(table.studentId, table.status),
+  ]
+);
+
+export type AdminAuditLogRow = typeof adminAuditLogs.$inferSelect;
+export type StudentRow = typeof students.$inferSelect;
+export type LessonRow = typeof lessons.$inferSelect;
+export type EnrollmentRow = typeof enrollments.$inferSelect;
+export type PaymentSubscriptionRow = typeof paymentSubscriptions.$inferSelect;
+export type PaymentEventRow = typeof paymentEvents.$inferSelect;
+export type PaymentLedgerRow = typeof paymentLedger.$inferSelect;
 
 export type SiteSettingsRow = typeof siteSettings.$inferSelect;
 export type OfferRow = typeof offers.$inferSelect;

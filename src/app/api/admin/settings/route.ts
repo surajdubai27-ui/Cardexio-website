@@ -3,10 +3,12 @@ import { db } from "@/db";
 import { siteSettings } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { requireAdminApi } from "@/lib/auth";
+import { recordAdminAudit } from "@/lib/audit";
+import { hashClientIp } from "@/lib/request-security";
 import { siteSettingsUpdateSchema } from "@/lib/validation";
 
 export async function PATCH(req: NextRequest) {
-  const auth = await requireAdminApi();
+  const auth = await requireAdminApi(req);
   if (!auth.ok) return auth.response;
 
   try {
@@ -49,6 +51,8 @@ export async function PATCH(req: NextRequest) {
     } else {
       await db.update(siteSettings).set(payload).where(eq(siteSettings.id, 1));
     }
+
+    void recordAdminAudit({ adminUserId: auth.user.id, action: "patch_settings", targetType: "settings", targetId: null, ipHash: hashClientIp(req) });
 
     return NextResponse.json({ ok: true });
   } catch (err) {

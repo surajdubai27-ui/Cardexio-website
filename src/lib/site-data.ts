@@ -92,6 +92,8 @@ export interface PublicSitePayload {
   membershipTiers: PublicMembershipTier[];
   screenshots: PublicScreenshot[];
   faqs: PublicFaq[];
+  /** False when PostgreSQL is temporarily unreachable and safe defaults are shown. */
+  databaseAvailable: boolean;
 }
 
 const DEFAULT_APK_URL =
@@ -126,9 +128,22 @@ export function parseJsonArray<T>(raw: string, fallback: T[] = []): T[] {
   }
 }
 
+function degradedSitePayload(): PublicSitePayload {
+  return {
+    settings: DEFAULT_PUBLIC_SETTINGS,
+    offer: null,
+    courses: [],
+    membershipTiers: [],
+    screenshots: [],
+    faqs: [],
+    databaseAvailable: false,
+  };
+}
+
 export async function getPublicSiteData(): Promise<PublicSitePayload> {
-  const [settingsRows, offerRows, courseRows, tierRows, shotRows, faqRows] =
-    await Promise.all([
+  let rows;
+  try {
+    rows = await Promise.all([
       db.select().from(siteSettings).where(eq(siteSettings.id, 1)).limit(1),
       db
         .select()
@@ -154,6 +169,12 @@ export async function getPublicSiteData(): Promise<PublicSitePayload> {
         .where(eq(faqs.isPublished, true))
         .orderBy(asc(faqs.sortOrder), asc(faqs.id)),
     ]);
+  } catch {
+    // Never leak database connection details to visitors. Show safe defaults.
+    return degradedSitePayload();
+  }
+
+  const [settingsRows, offerRows, courseRows, tierRows, shotRows, faqRows] = rows;
 
   const s = settingsRows[0];
   const settings: PublicSiteSettings = s
@@ -217,6 +238,7 @@ export async function getPublicSiteData(): Promise<PublicSitePayload> {
   return {
     settings,
     offer,
+    databaseAvailable: true,
     courses: courseRows.map((c) => ({
       id: c.id,
       slug: c.slug,

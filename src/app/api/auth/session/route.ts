@@ -15,18 +15,21 @@ export async function GET() {
       adminCount === 0 &&
       (setupTokenRequired || process.env.ALLOW_INITIAL_ADMIN_SETUP === "true");
 
-    return NextResponse.json({
-      authenticated: Boolean(user),
-      user,
-      adminConfigured: adminCount > 0,
-      setupAllowed,
-      setupTokenRequired,
-    });
-  } catch (err) {
-    console.error("Session check error:", err);
+    return NextResponse.json(
+      {
+        authenticated: Boolean(user),
+        user,
+        adminConfigured: adminCount > 0,
+        setupAllowed,
+        setupTokenRequired,
+      },
+      { headers: { "Cache-Control": "no-store" } }
+    );
+  } catch {
+    console.error("Session check error");
     return NextResponse.json(
       { authenticated: false, user: null, adminConfigured: true },
-      { status: 500 }
+      { status: 500, headers: { "Cache-Control": "no-store" } }
     );
   }
 }

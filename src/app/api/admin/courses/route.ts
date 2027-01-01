@@ -2,10 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { courses } from "@/db/schema";
 import { requireAdminApi } from "@/lib/auth";
+import { recordAdminAudit } from "@/lib/audit";
+import { hashClientIp } from "@/lib/request-security";
 import { courseInputSchema } from "@/lib/validation";
 
 export async function POST(req: NextRequest) {
-  const auth = await requireAdminApi();
+  const auth = await requireAdminApi(req);
   if (!auth.ok) return auth.response;
 
   try {
@@ -22,6 +24,8 @@ export async function POST(req: NextRequest) {
       .insert(courses)
       .values(parsed.data)
       .returning();
+
+    void recordAdminAudit({ adminUserId: auth.user.id, action: "post_courses", targetType: "courses", targetId: null, ipHash: hashClientIp(req) });
 
     return NextResponse.json({ ok: true, course: created }, { status: 201 });
   } catch (err: unknown) {

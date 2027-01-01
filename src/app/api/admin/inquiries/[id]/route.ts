@@ -3,6 +3,8 @@ import { db } from "@/db";
 import { supportInquiries } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { requireAdminApi } from "@/lib/auth";
+import { recordAdminAudit } from "@/lib/audit";
+import { hashClientIp } from "@/lib/request-security";
 import { z } from "zod";
 
 const statusSchema = z.object({
@@ -13,7 +15,7 @@ export async function PATCH(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
-  const auth = await requireAdminApi();
+  const auth = await requireAdminApi(req);
   if (!auth.ok) return auth.response;
 
   const { id } = await context.params;
@@ -38,6 +40,7 @@ export async function PATCH(
     if (updated.length === 0) {
       return NextResponse.json({ error: "Inquiry not found." }, { status: 404 });
     }
+    void recordAdminAudit({ adminUserId: auth.user.id, action: "patch_inquiries", targetType: "inquiries", targetId: typeof id === "string" ? id : null, ipHash: hashClientIp(req) });
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error("Update inquiry error:", err);
@@ -49,10 +52,10 @@ export async function PATCH(
 }
 
 export async function DELETE(
-  _req: NextRequest,
+  req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
-  const auth = await requireAdminApi();
+  const auth = await requireAdminApi(req);
   if (!auth.ok) return auth.response;
 
   const { id } = await context.params;
@@ -69,6 +72,7 @@ export async function DELETE(
     if (deleted.length === 0) {
       return NextResponse.json({ error: "Inquiry not found." }, { status: 404 });
     }
+    void recordAdminAudit({ adminUserId: auth.user.id, action: "delete_inquiries", targetType: "inquiries", targetId: typeof id === "string" ? id : null, ipHash: hashClientIp(req) });
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error("Delete inquiry error:", err);

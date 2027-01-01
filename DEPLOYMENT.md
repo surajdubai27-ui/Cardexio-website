@@ -1,55 +1,74 @@
-# CARDEXIO Official Website - Deployment Guide
+# CARDEXIO Official Website — Deployment Guide
 
 ## Architecture
 
-This project uses **Next.js App Router + PostgreSQL + Drizzle ORM**. Admin authentication and sessions are managed by the website using PostgreSQL. **Firebase is not integrated, initialized, or required by this project.** No Firebase credentials should be added to this repository or deployment environment.
+Next.js App Router + PostgreSQL + Drizzle ORM. Admin and student sessions are stored in PostgreSQL. **Firebase is not integrated, initialized, or required.**
 
-## Required environment variables
+## Environment variables
 
+Required:
 ```env
 DATABASE_URL=postgresql://USER:PASSWORD@HOST:5432/DATABASE?sslmode=require
 NEXT_PUBLIC_SITE_URL=https://your-production-domain.example
 ```
 
-For first-admin creation through the seed script, also configure these temporarily or in a secure deployment environment:
-
+Initial admin via CLI seed (set temporarily, then remove from the host's environment after seeding):
 ```env
 ADMIN_EMAIL=owner@example.com
 ADMIN_PASSWORD=use-a-unique-password-at-least-12-characters
 ADMIN_NAME=CARDEXIO Owner
 ```
 
-Never commit `.env`, `.env.local`, database URLs, passwords, or setup tokens. `.env.example` contains names and placeholders only.
+Optional security/payments (all placeholders; never commit real values):
+```env
+ADMIN_SETUP_TOKEN=replace-with-a-long-random-secret
+ALLOW_INITIAL_ADMIN_SETUP=false
+IP_HASH_SALT=replace-with-a-long-random-string
+CASHFREE_ENABLED=false
+CASHFREE_ENV=sandbox
+CASHFREE_APP_ID=
+CASHFREE_SECRET_KEY=
+CASHFREE_WEBHOOK_SECRET=
+```
 
-## Database setup
+Never commit `.env`, `.env.local`, database URLs, passwords, or provider secrets.
+
+## Database setup and additive migration
 
 ```bash
-npm install
+npm ci
 npm run db:push
 npm run db:seed
 npm run build
 ```
 
-Run schema push and seed once against the intended database. The seed script is designed to avoid duplicate default records and creates the first admin only when valid `ADMIN_EMAIL` and `ADMIN_PASSWORD` values are present.
-
-## Admin access
-
-- Admin page: `/admin`
-- Login page: `/admin/login`
-- Prefer the CLI seed workflow for the first admin.
-- The optional HTTP setup endpoint requires `ADMIN_SETUP_TOKEN` unless open setup is explicitly enabled. Keep `ALLOW_INITIAL_ADMIN_SETUP` unset or `false` in production.
-- Configure rate limiting at the hosting/WAF layer for login and setup endpoints before public launch.
-
-## Deployment requirements
-
-Deploy on a Node.js host with PostgreSQL connectivity. Set `DATABASE_URL` and `NEXT_PUBLIC_SITE_URL` in the provider's environment settings. Use a managed PostgreSQL database with TLS. Confirm the provider's connection limits and configure pooling if the host uses serverless functions.
+`npm run db:push` applies the additive AEGIS-X tables (`admin_audit_logs`, `rate_limit_buckets`, `students`, `student_sessions`, `lessons`, `payment_events`, `payment_subscriptions`, `payment_ledger`, `enrollments`) and indexes without dropping existing tables or columns. **Always take a database backup before running any migration.** Rollback is a manual, deliberate removal of only the additive tables after verifying no application writes depend on them; never drop production data or `public` tables.
 
 Health check: `GET /api/health` verifies PostgreSQL connectivity.
 
-## Owner configuration still required
+## Cashfree sandbox setup (authorization gate)
 
-1. Enter verified courses, screenshots, membership prices, benefits, and support details in `/admin`.
-2. Replace the placeholder redeem code and activate the offer only after verifying the real code and its conditions. Code redemption itself remains in the Android app; this website does not independently unlock courses.
-3. Verify the APK download URL and Android compatibility before advertising them.
-4. Review `/privacy` and `/terms` against the real service and applicable legal requirements.
-5. Set the production canonical URL before launch.
+1. Obtain adult account-holder approval for legal copy, ₹1 authorization treatment, ₹99 first debit after 7 days, ₹99 monthly recurring, refund/cancellation terms, and sandbox testing.
+2. Configure sandbox credentials in the hosting provider's secret settings (`CASHFREE_ENABLED=true`, `CASHFREE_ENV=sandbox`, `CASHFREE_APP_ID`, `CASHFREE_SECRET_KEY`, `CASHFREE_WEBHOOK_SECRET`, `IP_HASH_SALT`).
+3. In the Cashfree sandbox dashboard, register the **Subscriptions** webhook (`POST /api/payments/webhook`) under **Developers > Webhooks > Subscriptions** with API version `2025-01-01` and subscribe to subscription status/payment events. Main payment-gateway webhooks do not receive subscription events.
+4. Test with sandbox UPI Autopay only. Verify signed webhooks, duplicate delivery, and entitlement grant/revoke. Never use production credentials or create real mandates.
+
+`CASHFREE_ENV=production` is blocked in `src/lib/cashfree.ts` until explicit adult approval and separate deployment authorization.
+
+## Admin and student access
+
+- Admin: `/admin`, `/admin/login`. Prefer the CLI seed workflow for the first admin; keep `ALLOW_INITIAL_ADMIN_SETUP=false`.
+- Student: `/learn`. Registration requires name, email, and a 10+ character password; mobile number is required before UPI AutoPay.
+- Add host/WAF rate limiting for `/api/auth/login`, `/api/auth/setup`, and `/api/payments/webhook` before public launch.
+
+## Deployment and rollback
+
+Deploy as a Next.js Node.js application with persistent PostgreSQL connectivity and TLS. Configure secrets in the host's environment, then run `npm run db:push`, `npm run db:seed`, and `npm run build`. Roll back by redeploying the previous commit and restoring the pre-migration database backup if needed. Do not merge the delivery PR or deploy production without explicit owner approval.
+
+## Owner approval checklist
+
+1. Approve or replace every placeholder in the legal draft pages.
+2. Confirm ₹1 authorization refund/trial treatment, ₹99 schedule, refund conditions, cancellation terms, and access grace period.
+3. Verify APK download URL, compatibility, courses, lessons, screenshots, prices, support contacts, and redeem code details in `/admin`.
+4. Set the production canonical URL and configure WAF/edge rate limiting.
+5. Authorize Cashfree sandbox testing, and separately authorize any production activation.

@@ -2,8 +2,25 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { supportInquiries } from "@/db/schema";
 import { supportInquiryInputSchema } from "@/lib/validation";
+import { enforceSameOrigin, hashClientIp, noStoreJson } from "@/lib/request-security";
+import { consumeRateLimit, rateLimitHeaders } from "@/lib/rate-limit";
 
 export async function POST(req: NextRequest) {
+  const originError = enforceSameOrigin(req);
+  if (originError) return originError;
+
+  const limit = await consumeRateLimit(
+    `support-inquiry:${hashClientIp(req)}`,
+    5,
+    60 * 60 * 1000
+  );
+  if (!limit.allowed) {
+    return noStoreJson(
+      { error: "Too many inquiries submitted. Please try again later." },
+      limit.degraded ? 503 : 429
+    );
+  }
+
   try {
     const body = await req.json().catch(() => null);
     if (!body || typeof body !== "object") {
@@ -45,13 +62,13 @@ export async function POST(req: NextRequest) {
         message:
           "Your inquiry has been saved securely for the CARDEXIO team. Once direct email or WhatsApp channels are configured, replies will be sent to your contact details.",
       },
-      { status: 201 }
+      { status: 201, headers: rateLimitHeaders(limit) }
     );
-  } catch (err) {
-    console.error("Failed to store support inquiry:", err);
-    return NextResponse.json(
+  } catch {
+    console.error("Failed to store support inquiry");
+    return noStoreJson(
       { error: "Unable to submit your inquiry right now. Please try again." },
-      { status: 500 }
+      500
     );
   }
 }
