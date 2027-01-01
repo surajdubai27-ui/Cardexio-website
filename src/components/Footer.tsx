@@ -37,44 +37,44 @@ export function Footer({ settings }: FooterProps) {
             </h3>
             <ul className="mt-4 grid grid-cols-2 gap-2.5 text-sm text-[#b9aed4]">
               <li>
-                <a href="#home" className="hover:text-white">
+                <Link href="/#home" className="hover:text-white">
                   Home
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#features" className="hover:text-white">
+                <Link href="/#features" className="hover:text-white">
                   Features
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#courses" className="hover:text-white">
+                <Link href="/#courses" className="hover:text-white">
                   Courses
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#offer" className="hover:text-white">
+                <Link href="/#offer" className="hover:text-white">
                   Exclusive Offer
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#about" className="hover:text-white">
+                <Link href="/#about" className="hover:text-white">
                   About
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#faq" className="hover:text-white">
+                <Link href="/#faq" className="hover:text-white">
                   FAQ
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#download" className="hover:text-white">
+                <Link href="/#download" className="hover:text-white">
                   Download App
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#support" className="hover:text-white">
+                <Link href="/#support" className="hover:text-white">
                   Support
-                </a>
+                </Link>
               </li>
             </ul>
           </div>

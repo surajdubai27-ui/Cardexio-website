@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import {
   Crown,
   Shield,
@@ -128,12 +129,19 @@ export function MembershipAndPreview({
             })}
           </div>
 
-          {hasVerifiedTiers && (
-            <p className="mt-6 text-center text-xs text-[#9e94b8]">
-              Always confirm final membership eligibility and current billing
-              terms inside the CARDEXIO app before subscribing.
-            </p>
-          )}
+          <p className="mt-6 text-center text-xs text-[#9e94b8]">
+            {hasVerifiedTiers
+              ? "Always confirm final membership eligibility and current billing terms inside the CARDEXIO app before subscribing. "
+              : "Online payments are currently disabled pending owner approval. "}
+            <Link
+              href="/subscription"
+              className="font-medium text-[#e6c687] underline underline-offset-4 hover:text-white"
+            >
+              Read the subscription &amp; AutoPay disclosure
+            </Link>
+            {" "}for the proposed ₹1 authorization, first debit timing, monthly
+            billing, and cancellation terms.
+          </p>
         </div>
       </section>
 

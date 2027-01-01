@@ -23,7 +23,8 @@ export function proxy(request: NextRequest) {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
     "font-src 'self' data:",
-    "connect-src 'self'",
+    // Dev-only HMR websocket origins; production stays strictly 'self'.
+    `connect-src 'self'${isDev ? " ws://127.0.0.1:* ws://localhost:*" : ""}`,
     "form-action 'self'",
     "base-uri 'self'",
     "object-src 'none'",
