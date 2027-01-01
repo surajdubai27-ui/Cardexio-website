@@ -184,6 +184,43 @@ describe.skipIf(!runDb)("local PostgreSQL integration (RUN_DB_TESTS=true)", () =
       });
       expect(duplicate.status).toBe("duplicate");
 
+      const badAmountBody = JSON.stringify({
+        type: "SUBSCRIPTION_PAYMENT_SUCCESS",
+        data: {
+          subscription_details: {
+            subscription_id: testSubscriptionId,
+            subscription_status: "ACTIVE",
+          },
+          payment_amount: 9999,
+        },
+      });
+      const badAmount = await processVerifiedCashfreeWebhook({
+        rawBody: badAmountBody,
+        signature: sign(badAmountBody, timestamp),
+        timestamp,
+        idempotencyHeader: `evt-bad-amount-${suffix}`,
+      });
+      expect(badAmount.status).toBe("invalid_payload");
+
+      const badCurrencyBody = JSON.stringify({
+        type: "SUBSCRIPTION_PAYMENT_SUCCESS",
+        data: {
+          subscription_details: {
+            subscription_id: testSubscriptionId,
+            subscription_status: "ACTIVE",
+          },
+          payment_amount: 99,
+          payment_currency: "USD",
+        },
+      });
+      const badCurrency = await processVerifiedCashfreeWebhook({
+        rawBody: badCurrencyBody,
+        signature: sign(badCurrencyBody, timestamp),
+        timestamp,
+        idempotencyHeader: `evt-bad-currency-${suffix}`,
+      });
+      expect(badCurrency.status).toBe("invalid_payload");
+
       const cancelBody = JSON.stringify({
         type: "SUBSCRIPTION_STATUS_CHANGED",
         data: {
@@ -205,6 +242,26 @@ describe.skipIf(!runDb)("local PostgreSQL integration (RUN_DB_TESTS=true)", () =
         state: "cancelled",
         entitlement: "revoke",
       });
+      expect(await getActiveEnrollmentCourseIds(studentId)).not.toContain(courseId);
+
+      // An out-of-order older ACTIVE event must not re-grant paid access.
+      const staleBody = JSON.stringify({
+        type: "SUBSCRIPTION_STATUS_CHANGED",
+        data: {
+          subscription_details: {
+            subscription_id: testSubscriptionId,
+            subscription_status: "ACTIVE",
+          },
+          payment_amount: 1,
+        },
+      });
+      const stale = await processVerifiedCashfreeWebhook({
+        rawBody: staleBody,
+        signature: sign(staleBody, timestamp),
+        timestamp,
+        idempotencyHeader: `evt-stale-${suffix}`,
+      });
+      expect(stale.status).toBe("stale_event");
       expect(await getActiveEnrollmentCourseIds(studentId)).not.toContain(courseId);
 
       const events = await db.select().from(paymentEvents);

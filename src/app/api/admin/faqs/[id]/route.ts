@@ -38,7 +38,7 @@ export async function PATCH(
     if (updated.length === 0) {
       return NextResponse.json({ error: "FAQ not found." }, { status: 404 });
     }
-    void recordAdminAudit({ adminUserId: auth.user.id, action: "patch_faqs", targetType: "faqs", targetId: typeof id === "string" ? id : null, ipHash: hashClientIp(req) });
+    await recordAdminAudit({ adminUserId: auth.user.id, action: "patch_faqs", targetType: "faqs", targetId: typeof id === "string" ? id : null, ipHash: hashClientIp(req) });
     return NextResponse.json({ ok: true, faq: updated[0] });
   } catch (err) {
     console.error("Update FAQ error:", err);
@@ -70,7 +70,7 @@ export async function DELETE(
     if (deleted.length === 0) {
       return NextResponse.json({ error: "FAQ not found." }, { status: 404 });
     }
-    void recordAdminAudit({ adminUserId: auth.user.id, action: "delete_faqs", targetType: "faqs", targetId: typeof id === "string" ? id : null, ipHash: hashClientIp(req) });
+    await recordAdminAudit({ adminUserId: auth.user.id, action: "delete_faqs", targetType: "faqs", targetId: typeof id === "string" ? id : null, ipHash: hashClientIp(req) });
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error("Delete FAQ error:", err);

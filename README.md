@@ -52,7 +52,7 @@ Android / Termux workflow: install Node.js 22 LTS and PostgreSQL via `pkg instal
 - Transaction advisory lock and rate limiting on initial admin setup to prevent bootstrap races.
 - Generic login errors and equivalent dummy scrypt work for unknown accounts to reduce enumeration.
 - Admin mutation audit logs (`admin_audit_logs`) with pseudonymous daily-hashed IP addresses; raw IPs are never stored.
-- Content-Security-Policy and hardened response headers in production. Note: `script-src` currently includes `'unsafe-inline'` because Next.js App Router uses inline bootstrap scripts; nonce-based strict CSP remains a hardening opportunity.
+- Strict per-request nonce-based Content-Security-Policy in production via `src/proxy.ts` (`script-src 'self' 'nonce-...' 'strict-dynamic'`, no `'unsafe-inline'` for scripts), plus hardened response headers. `style-src` retains `'unsafe-inline'` for React inline style attributes; all pages render dynamically so every HTML response gets a fresh nonce.
 - Host/WAF rate limiting is still recommended at the edge for `/api/auth/login` and `/api/auth/setup`.
 
 ## Learning platform and data integrity

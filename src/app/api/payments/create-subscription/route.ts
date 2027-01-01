@@ -91,26 +91,64 @@ export async function POST(req: NextRequest) {
     });
 
     const existing = await db
-      .select({ id: paymentSubscriptions.id })
+      .select({
+        id: paymentSubscriptions.id,
+        status: paymentSubscriptions.status,
+      })
       .from(paymentSubscriptions)
       .where(eq(paymentSubscriptions.providerSubscriptionId, subscriptionId))
       .limit(1);
 
-    if (existing.length === 0) {
-      await db.insert(paymentSubscriptions).values({
-        studentId: student.id,
-        provider: "cashfree",
-        providerSubscriptionId: subscriptionId,
-        planCode: parsed.data.planCode,
-        status: "pending",
-        authorizationAmountPaise: CARDEXIO_MONTHLY_PLAN.authorizationAmountPaise,
-        recurringAmountPaise: CARDEXIO_MONTHLY_PLAN.recurringAmountPaise,
-        currency: "INR",
-        firstChargeAt,
-      });
+    // Idempotency: do not create a second provider mandate for an existing
+    // pending/authorized/active subscription or re-open a cancelled one here.
+    if (existing.length > 0) {
+      const alreadyInitialized = ["pending", "authorized", "active", "on_hold"].includes(
+        existing[0].status
+      );
+      if (alreadyInitialized) {
+        return noStoreJson({
+          ok: true,
+          environment: "sandbox",
+          subscriptionId,
+          subscriptionSessionId: null,
+          status: existing[0].status,
+          idempotent: true,
+          message:
+            "A sandbox subscription already exists for this account. Course access is granted only after a verified payment webhook.",
+        });
+      }
+      return noStoreJson(
+        {
+          error:
+            "A previous subscription is closed. Contact support before starting a new mandate.",
+          status: existing[0].status,
+        },
+        409
+      );
     }
 
-    const provider = await createSandboxSubscription(payload);
+    await db.insert(paymentSubscriptions).values({
+      studentId: student.id,
+      provider: "cashfree",
+      providerSubscriptionId: subscriptionId,
+      planCode: parsed.data.planCode,
+      status: "pending",
+      authorizationAmountPaise: CARDEXIO_MONTHLY_PLAN.authorizationAmountPaise,
+      recurringAmountPaise: CARDEXIO_MONTHLY_PLAN.recurringAmountPaise,
+      currency: "INR",
+      firstChargeAt,
+    });
+
+    let provider;
+    try {
+      provider = await createSandboxSubscription(payload);
+    } catch (err) {
+      // Avoid leaving a pending row that blocks retries after a provider error.
+      await db
+        .delete(paymentSubscriptions)
+        .where(eq(paymentSubscriptions.providerSubscriptionId, subscriptionId));
+      throw err;
+    }
     const res = noStoreJson(
       {
         ok: true,

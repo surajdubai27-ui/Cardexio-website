@@ -283,11 +283,16 @@ export async function getPublicSiteData(): Promise<PublicSitePayload> {
 export async function getPublishedCourseBySlug(
   slug: string
 ): Promise<PublicCourse | null> {
-  const rows = await db
-    .select()
-    .from(courses)
-    .where(eq(courses.slug, slug))
-    .limit(1);
+  let rows;
+  try {
+    rows = await db
+      .select()
+      .from(courses)
+      .where(eq(courses.slug, slug))
+      .limit(1);
+  } catch {
+    return null;
+  }
   const c = rows[0];
   if (!c || !c.isPublished) return null;
   return {

@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
     }
 
     const [created] = await db.insert(faqs).values(parsed.data).returning();
-    void recordAdminAudit({ adminUserId: auth.user.id, action: "post_faqs", targetType: "faqs", targetId: null, ipHash: hashClientIp(req) });
+    await recordAdminAudit({ adminUserId: auth.user.id, action: "post_faqs", targetType: "faqs", targetId: null, ipHash: hashClientIp(req) });
     return NextResponse.json({ ok: true, faq: created }, { status: 201 });
   } catch (err) {
     console.error("Create FAQ error:", err);

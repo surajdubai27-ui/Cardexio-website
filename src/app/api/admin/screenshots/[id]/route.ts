@@ -27,7 +27,7 @@ export async function DELETE(
     if (deleted.length === 0) {
       return NextResponse.json({ error: "Screenshot not found." }, { status: 404 });
     }
-    void recordAdminAudit({ adminUserId: auth.user.id, action: "delete_screenshots", targetType: "screenshots", targetId: typeof id === "string" ? id : null, ipHash: hashClientIp(req) });
+    await recordAdminAudit({ adminUserId: auth.user.id, action: "delete_screenshots", targetType: "screenshots", targetId: typeof id === "string" ? id : null, ipHash: hashClientIp(req) });
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error("Delete screenshot error:", err);

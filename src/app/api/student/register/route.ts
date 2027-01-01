@@ -9,7 +9,7 @@ import {
   attachStudentCookie,
   deleteStudentSessionsForUser,
 } from "@/lib/student-auth";
-import { enforceSameOrigin, noStoreJson } from "@/lib/request-security";
+import { enforceSameOrigin, hashClientIp, noStoreJson } from "@/lib/request-security";
 import { consumeRateLimit, rateLimitHeaders } from "@/lib/rate-limit";
 
 export async function POST(req: NextRequest) {
@@ -17,8 +17,8 @@ export async function POST(req: NextRequest) {
   if (originError) return originError;
 
   const limit = await consumeRateLimit(
-    "student-register:global",
-    30,
+    `student-register:ip:${hashClientIp(req)}`,
+    10,
     60 * 60 * 1000
   );
   if (!limit.allowed) {

@@ -32,7 +32,7 @@ export async function POST(req: NextRequest) {
       case "processed":
       case "duplicate":
       case "unknown_subscription":
-      case "illegal_transition":
+      case "stale_event":
         // 200 prevents unnecessary provider retries for recorded/ignored events.
         return noStoreJson({ ok: true, outcome: outcome.status });
     }

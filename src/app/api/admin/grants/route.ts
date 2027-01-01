@@ -38,7 +38,7 @@ export async function POST(req: NextRequest) {
       courseId: course.id,
       source: ENTITLEMENT_SOURCE.ADMIN_GRANT,
     });
-    void recordAdminAudit({
+    await recordAdminAudit({
       adminUserId: auth.user.id,
       action: "post_entitlement_grant",
       targetType: "enrollment",

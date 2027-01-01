@@ -25,7 +25,7 @@ export async function POST(req: NextRequest) {
       .values(parsed.data)
       .returning();
 
-    void recordAdminAudit({ adminUserId: auth.user.id, action: "post_courses", targetType: "courses", targetId: null, ipHash: hashClientIp(req) });
+    await recordAdminAudit({ adminUserId: auth.user.id, action: "post_courses", targetType: "courses", targetId: null, ipHash: hashClientIp(req) });
 
     return NextResponse.json({ ok: true, course: created }, { status: 201 });
   } catch (err: unknown) {

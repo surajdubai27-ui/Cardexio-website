@@ -7,6 +7,7 @@ import {
   entitlementDecisionForState,
   getAllowedPlan,
   getCashfreeEnvStatus,
+  isAllowedWebhookAmountPaise,
   mapProviderStatusToState,
   verifyCashfreeWebhookSignature,
 } from "@/lib/cashfree";
@@ -50,7 +51,13 @@ describe("Cashfree plan and payload rules", () => {
     expect(payload.plan_details.plan_interval_type).toBe("MONTH");
     expect(payload.authorization_details.authorization_amount).toBe(1);
     expect(payload.subscription_first_charge_time).toMatch(/\+05:30$/);
+    expect(payload.subscription_expiry_time).toMatch(/\+05:30$/);
+    expect("plan_max_cycles" in payload.plan_details).toBe(false);
     expect(payload.customer_details.customer_phone).toBe("9876543210");
+    expect(isAllowedWebhookAmountPaise(100)).toBe(true);
+    expect(isAllowedWebhookAmountPaise(9900)).toBe(true);
+    expect(isAllowedWebhookAmountPaise(0)).toBe(true);
+    expect(isAllowedWebhookAmountPaise(50000)).toBe(false);
   });
 
   it("rejects unknown plans, missing phone, bad return URL, and wrong first debit timing", () => {

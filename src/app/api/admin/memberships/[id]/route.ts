@@ -46,7 +46,7 @@ export async function PATCH(
     if (updated.length === 0) {
       return NextResponse.json({ error: "Tier not found." }, { status: 404 });
     }
-    void recordAdminAudit({ adminUserId: auth.user.id, action: "patch_memberships", targetType: "memberships", targetId: typeof id === "string" ? id : null, ipHash: hashClientIp(req) });
+    await recordAdminAudit({ adminUserId: auth.user.id, action: "patch_memberships", targetType: "memberships", targetId: typeof id === "string" ? id : null, ipHash: hashClientIp(req) });
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error("Update membership tier error:", err);

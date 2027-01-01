@@ -52,7 +52,7 @@ export async function PATCH(req: NextRequest) {
       await db.update(siteSettings).set(payload).where(eq(siteSettings.id, 1));
     }
 
-    void recordAdminAudit({ adminUserId: auth.user.id, action: "patch_settings", targetType: "settings", targetId: null, ipHash: hashClientIp(req) });
+    await recordAdminAudit({ adminUserId: auth.user.id, action: "patch_settings", targetType: "settings", targetId: null, ipHash: hashClientIp(req) });
 
     return NextResponse.json({ ok: true });
   } catch (err) {
