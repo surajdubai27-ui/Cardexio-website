@@ -71,9 +71,9 @@ export default async function SupportPage() {
           <Link href="/#support" className="text-[#e6c687] underline">
             home page support section
           </Link>
-          . Your name, contact, subject, and message are stored in the website
-          database for the operator to review. Do not include passwords, UPI
-          PINs, OTPs, or card details in a support message.
+          . Your name, contact, subject, and message go to the CARDEXIO team
+          for review. Do not include passwords, UPI PINs, OTPs, or card
+          details in a support message.
         </p>
       </LegalSection>
       <LegalSection heading="Student portal">

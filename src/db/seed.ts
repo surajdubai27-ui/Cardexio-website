@@ -78,7 +78,7 @@ async function seed() {
     {
       code: "SHADOW_PRO",
       name: "SHADOW PRO",
-      tagline: "Intermediate membership tier configured inside CARDEXIO.",
+      tagline: "Intermediate membership tier inside the CARDEXIO Android app.",
       priceLabel: null,
       benefitsJson: "[]",
       isVerified: false,
@@ -87,7 +87,7 @@ async function seed() {
     {
       code: "ROYAL_MEMBER",
       name: "ROYAL MEMBER",
-      tagline: "Top membership tier configured inside CARDEXIO.",
+      tagline: "Top membership tier inside the CARDEXIO Android app.",
       priceLabel: null,
       benefitsJson: "[]",
       isVerified: false,

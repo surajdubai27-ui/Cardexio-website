@@ -64,8 +64,8 @@ export function MembershipAndPreview({
             </h2>
             <p className="mt-4 text-base text-[#b9aed4]">
               {hasVerifiedTiers
-                ? "Verified membership options currently configured for CARDEXIO."
-                : "CARDEXIO organizes member access into three tiers inside the app. Exact pricing and benefits are intentionally withheld until verified from the live app configuration."}
+                ? "Membership options available in CARDEXIO."
+                : "CARDEXIO memberships are managed inside the app, in three tiers. Prices and benefits will be shown here once they are officially confirmed."}
             </p>
           </div>
 
@@ -91,7 +91,7 @@ export function MembershipAndPreview({
                       <Icon className="h-5 w-5" />
                     </div>
                     <span className="rounded-full border border-white/10 bg-[#0c0816] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#b9aed4]">
-                      {tier.isVerified ? "Verified" : "Pending App Data"}
+                      {tier.isVerified ? "Verified" : "Coming Soon"}
                     </span>
                   </div>
 
@@ -119,9 +119,9 @@ export function MembershipAndPreview({
                     </ul>
                   ) : (
                     <div className="mt-6 flex-1 rounded-2xl border border-white/5 bg-[#090612]/90 p-4 text-xs leading-relaxed text-[#9e94b8]">
-                      Verified benefits and pricing are displayed directly
-                      inside the CARDEXIO Android app. No unverified perks are
-                      listed here.
+                      Benefits and pricing for this tier will be shown here
+                      once officially confirmed. You can also see current
+                      details inside the CARDEXIO Android app.
                     </div>
                   )}
                 </article>
@@ -132,7 +132,7 @@ export function MembershipAndPreview({
           <p className="mt-6 text-center text-xs text-[#9e94b8]">
             {hasVerifiedTiers
               ? "Always confirm final membership eligibility and current billing terms inside the CARDEXIO app before subscribing. "
-              : "Online payments are currently disabled pending owner approval. "}
+              : "Online payments are not available yet. "}
             <Link
               href="/subscription"
               className="font-medium text-[#e6c687] underline underline-offset-4 hover:text-white"

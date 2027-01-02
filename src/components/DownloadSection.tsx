@@ -105,7 +105,7 @@ export function DownloadSection({ settings }: DownloadSectionProps) {
                   <dd className="text-right font-medium text-[#f5f3ff]">
                     {settings.apkVerifiedCompatibility
                       ? settings.apkVerifiedCompatibility
-                      : "Android device (exact min OS pending verification)"}
+                      : "Android device"}
                   </dd>
                 </div>
                 <div className="flex items-start justify-between gap-4">

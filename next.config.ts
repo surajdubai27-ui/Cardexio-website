@@ -2,7 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   images: {
-    unoptimized: true,
+    // Runtime optimization ON (default): Next serves resized WebP/AVIF
+    // variants, so the 382KB hero PNG is never shipped raw to phones.
     remotePatterns: [
       {
         protocol: "https",

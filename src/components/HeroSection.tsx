@@ -61,8 +61,9 @@ export function HeroSection({ settings }: HeroSectionProps) {
 
       <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-8">
-          {/* Left Copy Column */}
-          <div className="order-2 flex flex-col items-center text-center lg:order-1 lg:col-span-7 lg:items-start lg:text-left">
+          {/* Left Copy Column — first on mobile so headline + CTA sit in
+              the first screen without scrolling past the portrait. */}
+          <div className="order-1 flex flex-col items-center text-center lg:order-1 lg:col-span-7 lg:items-start lg:text-left">
             <div className="inline-flex items-center gap-2 rounded-full border border-[#e6c687]/35 bg-[#120b24]/85 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#f3dfb1] shadow-[0_0_24px_-8px_rgba(230,198,135,0.4)]">
               <Crown className="h-3.5 w-3.5 text-[#e6c687]" />
               <span>Official Android Learning Academy</span>
@@ -125,7 +126,7 @@ export function HeroSection({ settings }: HeroSectionProps) {
           </div>
 
           {/* Right Anime Shadow Hunter Portrait */}
-          <div className="order-1 relative mx-auto w-full max-w-[340px] sm:max-w-[400px] lg:order-2 lg:col-span-5 lg:max-w-[460px]">
+          <div className="order-2 relative mx-auto w-full max-w-[260px] sm:max-w-[340px] lg:order-2 lg:col-span-5 lg:max-w-[460px]">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute -inset-4 rounded-full"
@@ -140,7 +141,7 @@ export function HeroSection({ settings }: HeroSectionProps) {
                 alt="CARDEXIO Shadow Hunter mentor portrait in royal obsidian coat with violet aura"
                 fill
                 priority
-                sizes="(max-width: 768px) 340px, 460px"
+                sizes="(max-width: 767px) 260px, (max-width: 1023px) 340px, 460px"
                 className="hero-portrait-mask object-cover object-top"
               />
               {/* Bottom seamless fade into #050507 */}
