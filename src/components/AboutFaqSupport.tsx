@@ -322,8 +322,7 @@ export function AboutFaqSupport({ settings, faqs }: AboutFaqSupportProps) {
                   Send a Support Inquiry
                 </h3>
                 <p className="mt-1.5 text-xs text-[#9e94b8]">
-                  Messages are securely stored in the website database for
-                  review by the CARDEXIO team.
+                  Your message goes securely to the CARDEXIO team for review.
                 </p>
 
                 <div className="mt-6 grid gap-4 sm:grid-cols-2">

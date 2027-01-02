@@ -33,8 +33,8 @@ export default async function LearnPage() {
         </h1>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#b9aed4]">
           Create an account or sign in to view enrolled courses and lessons.
-          Paid course access is granted only after a verified server-side
-          payment or an explicit administrator grant.
+          Paid course access opens after your payment is confirmed, or if
+          course access is granted to your account.
         </p>
         <div className="mt-8">
           <StudentPortal

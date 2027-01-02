@@ -171,9 +171,9 @@ export function FeaturesAndCourses({
                 <span className="gold-text-gradient">Explore Courses</span>
               </h2>
               <p className="mt-3 text-base text-[#b9aed4]">
-                Displaying only verified courses configured in the CARDEXIO
-                database. We never publish placeholder courses, invented prices,
-                or fake student ratings.
+                Browse courses published in the CARDEXIO app. We only show
+                course details, prices and ratings once they are officially
+                published — no placeholder courses, no invented prices.
               </p>
             </div>
 
@@ -199,13 +199,13 @@ export function FeaturesAndCourses({
                 <Layers className="h-7 w-7" />
               </div>
               <h3 className="mt-6 font-display text-2xl font-semibold tracking-[0.04em] text-white">
-                Course Catalog Pending Sync
+                No Courses Published Yet
               </h3>
               <p className="mt-3 max-w-lg text-sm leading-relaxed text-[#b9aed4] sm:text-base">
-                No verified courses have been published to this website yet.
-                Download the CARDEXIO Android app to browse the live catalog
-                directly, or publish verified courses inside the protected Admin
-                panel.
+                We&apos;re still adding verified courses to CARDEXIO. Download
+                the Android app to see what&apos;s available inside, or check
+                back here soon — courses will appear on this page as soon as
+                they are officially published.
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <a

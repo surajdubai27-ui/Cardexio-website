@@ -193,7 +193,8 @@ export function OfferSection({ offer, settings }: OfferSectionProps) {
                   <button
                     type="button"
                     onClick={() => setRevealed((prev) => !prev)}
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[#d4cceb] transition-colors hover:text-[#e6c687]"
+                    aria-label={revealed ? "Hide redeem code" : "Reveal redeem code"}
+                    className="inline-flex min-h-[44px] items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#d4cceb] transition-colors hover:text-[#e6c687]"
                   >
                     {revealed ? (
                       <>
@@ -235,16 +236,16 @@ export function OfferSection({ offer, settings }: OfferSectionProps) {
 
                 {isPlaceholder && (
                   <p className="mt-3 text-xs leading-relaxed text-[#e6c687]/90">
-                    Notice: <strong>[YOUR_REDEEM_CODE]</strong> is a configurable
-                    placeholder. No live code has been invented. Update it anytime
-                    from the protected Admin panel once ready.
+                    This is a sample placeholder — no real code is shown here
+                    yet. When a real offer becomes available, its code will
+                    appear here.
                   </p>
                 )}
                 {!isPlaceholder && offer?.isPublicNotice && (
                   <p className="mt-3 text-xs leading-relaxed text-[#b5a9d0]">
                     Public code notice: Anyone who receives this code may submit
-                    it inside the app. Actual eligibility and redemption limits
-                    are enforced solely by the CARDEXIO backend.
+                    it inside the app. The app checks every code before
+                    unlocking a course, and eligibility limits apply.
                   </p>
                 )}
               </div>
@@ -299,9 +300,9 @@ export function OfferSection({ offer, settings }: OfferSectionProps) {
                   <span className="font-semibold text-[#e4ddfb]">
                     Verification Notice:
                   </span>{" "}
-                  This website never independently validates codes or grants
-                  course access. All code validation happens exclusively through
-                  the secure CARDEXIO backend inside the Android app.
+                  This website never validates codes or unlocks courses on
+                  its own. Every code is checked securely inside the
+                  CARDEXIO Android app before a course opens.
                   {offer?.redemptionLimitNote
                     ? ` ${offer.redemptionLimitNote}`
                     : ""}

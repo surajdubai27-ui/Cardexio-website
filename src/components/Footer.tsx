@@ -68,42 +68,42 @@ export function Footer({ settings }: FooterProps) {
             </h3>
             <ul className="mt-4 grid grid-cols-2 gap-2.5 text-sm text-[#b9aed4]">
               <li>
-                <Link href="/#home" className="hover:text-white">
+                <Link href="/#home" className="inline-flex min-h-[44px] items-center hover:text-white">
                   Home
                 </Link>
               </li>
               <li>
-                <Link href="/#features" className="hover:text-white">
+                <Link href="/#features" className="inline-flex min-h-[44px] items-center hover:text-white">
                   Features
                 </Link>
               </li>
               <li>
-                <Link href="/#courses" className="hover:text-white">
+                <Link href="/#courses" className="inline-flex min-h-[44px] items-center hover:text-white">
                   Courses
                 </Link>
               </li>
               <li>
-                <Link href="/#offer" className="hover:text-white">
+                <Link href="/#offer" className="inline-flex min-h-[44px] items-center hover:text-white">
                   Exclusive Offer
                 </Link>
               </li>
               <li>
-                <Link href="/#about" className="hover:text-white">
+                <Link href="/#about" className="inline-flex min-h-[44px] items-center hover:text-white">
                   About
                 </Link>
               </li>
               <li>
-                <Link href="/#faq" className="hover:text-white">
+                <Link href="/#faq" className="inline-flex min-h-[44px] items-center hover:text-white">
                   FAQ
                 </Link>
               </li>
               <li>
-                <Link href="/#download" className="hover:text-white">
+                <Link href="/#download" className="inline-flex min-h-[44px] items-center hover:text-white">
                   Download App
                 </Link>
               </li>
               <li>
-                <Link href="/#support" className="hover:text-white">
+                <Link href="/#support" className="inline-flex min-h-[44px] items-center hover:text-white">
                   Support
                 </Link>
               </li>
@@ -116,37 +116,37 @@ export function Footer({ settings }: FooterProps) {
             </h3>
             <ul className="mt-4 space-y-2.5 text-sm text-[#b9aed4]">
               <li>
-                <Link href="/learn" className="hover:text-white">
+                <Link href="/learn" className="inline-flex min-h-[44px] items-center hover:text-white">
                   Student Portal
                 </Link>
               </li>
               <li>
-                <Link href="/privacy" className="hover:text-white">
+                <Link href="/privacy" className="inline-flex min-h-[44px] items-center hover:text-white">
                   Privacy Policy
                 </Link>
               </li>
               <li>
-                <Link href="/terms" className="hover:text-white">
+                <Link href="/terms" className="inline-flex min-h-[44px] items-center hover:text-white">
                   Terms of Use
                 </Link>
               </li>
               <li>
-                <Link href="/subscription" className="hover:text-white">
+                <Link href="/subscription" className="inline-flex min-h-[44px] items-center hover:text-white">
                   Subscription &amp; AutoPay
                 </Link>
               </li>
               <li>
-                <Link href="/refund" className="hover:text-white">
+                <Link href="/refund" className="inline-flex min-h-[44px] items-center hover:text-white">
                   Refund Policy
                 </Link>
               </li>
               <li>
-                <Link href="/cancellation" className="hover:text-white">
+                <Link href="/cancellation" className="inline-flex min-h-[44px] items-center hover:text-white">
                   Cancellation Policy
                 </Link>
               </li>
               <li>
-                <Link href="/support" className="hover:text-white">
+                <Link href="/support" className="inline-flex min-h-[44px] items-center hover:text-white">
                   Contact &amp; Support
                 </Link>
               </li>

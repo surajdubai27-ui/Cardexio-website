@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   Menu,
   X,
@@ -29,9 +30,18 @@ const NAV_ITEMS = [
   { label: "FAQ", href: "/#faq" },
 ];
 
+const BOTTOM_ITEMS = [
+  { id: "home", label: "Home", href: "/#home", Icon: Home },
+  { id: "offer", label: "Offer", href: "/#offer", Icon: Gift },
+  { id: "courses", label: "Courses", href: "/#courses", Icon: BookOpen },
+  { id: "faq", label: "FAQ", href: "/#faq", Icon: HelpCircle },
+] as const;
+
 export function Navbar({ settings }: NavbarProps) {
+  const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [activeSection, setActiveSection] = useState<string>("home");
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -39,6 +49,25 @@ export function Navbar({ settings }: NavbarProps) {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  // Scrollspy: highlight the bottom-bar tab for the section actually on
+  // screen (home page only). On other pages no tab is marked active.
+  useEffect(() => {
+    if (pathname !== "/") return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) setActiveSection(entry.target.id);
+        }
+      },
+      { rootMargin: "-40% 0px -55% 0px", threshold: 0 }
+    );
+    for (const { id } of BOTTOM_ITEMS) {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    }
+    return () => observer.disconnect();
+  }, [pathname]);
 
   useEffect(() => {
     if (menuOpen) {
@@ -149,9 +178,9 @@ export function Navbar({ settings }: NavbarProps) {
               href={settings.apkDownloadUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-royal-primary inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.1em] text-white"
+              className="btn-royal-primary inline-flex min-h-[48px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.1em] text-white"
             >
-              <Download className="h-3.5 w-3.5" />
+              <Download className="h-3.5 w-3.5 shrink-0" />
               Get APK
             </a>
             <button
@@ -159,7 +188,7 @@ export function Navbar({ settings }: NavbarProps) {
               onClick={() => setMenuOpen((prev) => !prev)}
               aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
               aria-expanded={menuOpen}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#a855f7]/30 bg-[#0d0919]/80 text-[#f5f3ff] transition-colors hover:border-[#e6c687]/60"
+              className="inline-flex h-12 w-12 items-center justify-center rounded-xl border border-[#a855f7]/30 bg-[#0d0919]/80 text-[#f5f3ff] transition-colors hover:border-[#e6c687]/60"
             >
               {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -181,7 +210,7 @@ export function Navbar({ settings }: NavbarProps) {
               type="button"
               onClick={() => setMenuOpen(false)}
               aria-label="Close navigation menu"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#a855f7]/30 bg-[#0d0919] text-white"
+              className="inline-flex h-12 w-12 items-center justify-center rounded-xl border border-[#a855f7]/30 bg-[#0d0919] text-white"
             >
               <X className="h-5 w-5" />
             </button>
@@ -254,34 +283,24 @@ export function Navbar({ settings }: NavbarProps) {
         style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
       >
         <div className="grid grid-cols-5">
-          <Link
-            href="/#home"
-            className="flex flex-col items-center justify-center gap-1 py-2.5 text-[10px] font-medium text-[#b9aed4] transition-colors hover:text-[#e6c687]"
-          >
-            <Home className="h-4 w-4" />
-            <span>Home</span>
-          </Link>
-          <Link
-            href="/#offer"
-            className="flex flex-col items-center justify-center gap-1 py-2.5 text-[10px] font-medium text-[#e6c687]"
-          >
-            <Gift className="h-4 w-4" />
-            <span>Offer</span>
-          </Link>
-          <Link
-            href="/#courses"
-            className="flex flex-col items-center justify-center gap-1 py-2.5 text-[10px] font-medium text-[#b9aed4] transition-colors hover:text-[#e6c687]"
-          >
-            <BookOpen className="h-4 w-4" />
-            <span>Courses</span>
-          </Link>
-          <Link
-            href="/#faq"
-            className="flex flex-col items-center justify-center gap-1 py-2.5 text-[10px] font-medium text-[#b9aed4] transition-colors hover:text-[#e6c687]"
-          >
-            <HelpCircle className="h-4 w-4" />
-            <span>FAQ</span>
-          </Link>
+          {BOTTOM_ITEMS.map(({ id, label, href, Icon }) => {
+            const isActive = pathname === "/" && activeSection === id;
+            return (
+              <Link
+                key={id}
+                href={href}
+                aria-current={isActive ? "true" : undefined}
+                className={`flex min-h-[52px] flex-col items-center justify-center gap-1 py-2.5 text-[10px] transition-colors ${
+                  isActive
+                    ? "font-semibold text-[#e6c687]"
+                    : "font-medium text-[#b9aed4] hover:text-[#e6c687]"
+                }`}
+              >
+                <Icon className="h-4 w-4" />
+                <span>{label}</span>
+              </Link>
+            );
+          })}
           <a
             href={settings.apkDownloadUrl}
             target="_blank"

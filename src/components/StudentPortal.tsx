@@ -205,8 +205,8 @@ export function StudentPortal({
 
         <p className="mt-5 flex items-start gap-2 text-[11px] leading-relaxed text-[#9e94b8]">
           <LockKeyhole className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#e6c687]" />
-          Passwords are stored as salted scrypt hashes; sessions use HttpOnly
-          cookies. This website never stores card or UPI credentials.
+          Your password is stored securely, and this website never stores
+          card or UPI details.
         </p>
       </div>
     );
