@@ -44,6 +44,8 @@ export function OfferSection({ offer, settings }: OfferSectionProps) {
     offer?.status === "paused" || offer?.status === "expired";
 
   async function handleCopy() {
+    // Never copy a placeholder: there is no live code to redeem yet.
+    if (isPlaceholder) return;
     setCopyError(false);
     try {
       if (navigator.clipboard?.writeText) {
@@ -69,7 +71,7 @@ export function OfferSection({ offer, settings }: OfferSectionProps) {
   const statusMeta = (() => {
     if (!offer || isPlaceholder) {
       return {
-        label: "Code Placeholder — Pending Setup",
+        label: "No Live Offer Yet",
         className:
           "border-[#e6c687]/40 bg-[#e6c687]/10 text-[#f3dfb1]",
       };
@@ -143,13 +145,13 @@ export function OfferSection({ offer, settings }: OfferSectionProps) {
                 />
               </div>
 
-              {offer?.eligibleCourseLabel && (
+              {!isPlaceholder && offer?.eligibleCourseLabel && (
                 <p className="mt-3 max-w-xs text-center text-xs text-[#c6bddc]">
                   <span className="font-semibold text-[#e6c687]">Eligibility:</span>{" "}
                   {offer.eligibleCourseLabel}
                 </p>
               )}
-              {formattedExpiry && (
+              {!isPlaceholder && formattedExpiry && (
                 <p className="mt-2 inline-flex items-center gap-1.5 text-xs text-[#b5a9d0]">
                   <Clock className="h-3.5 w-3.5 text-[#a855f7]" />
                   Offer date reference: {formattedExpiry}
@@ -164,12 +166,16 @@ export function OfferSection({ offer, settings }: OfferSectionProps) {
               </p>
               <h2 className="mt-2 font-display text-3xl font-semibold tracking-[0.04em] sm:text-4xl">
                 <span className="gold-text-gradient">
-                  {offer?.title || "YOUR FIRST COURSE IS ON US!"}
+                  {isPlaceholder
+                    ? "REDEEM OFFERS COMING SOON"
+                    : offer?.title || "YOUR FIRST COURSE IS ON US!"}
                 </span>
               </h2>
               <p className="mt-3 text-base leading-relaxed text-[#d4cceb]">
-                {offer?.description ||
-                  "Get one eligible course FREE with our exclusive CARDEXIO redeem code."}
+                {isPlaceholder
+                  ? "Member redeem offers will be announced here when they are live. Right now no offer is active — download the app and check back soon."
+                  : offer?.description ||
+                    "Get one eligible course FREE with our exclusive CARDEXIO redeem code."}
               </p>
 
               {/* Unavailable Banner */}
@@ -190,35 +196,43 @@ export function OfferSection({ offer, settings }: OfferSectionProps) {
                   <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#a99ec4]">
                     Redeem Code
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => setRevealed((prev) => !prev)}
-                    aria-label={revealed ? "Hide redeem code" : "Reveal redeem code"}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#d4cceb] transition-colors hover:text-[#e6c687]"
-                  >
-                    {revealed ? (
-                      <>
-                        <EyeOff className="h-3.5 w-3.5" /> Hide
-                      </>
-                    ) : (
-                      <>
-                        <Eye className="h-3.5 w-3.5" /> Reveal
-                      </>
-                    )}
-                  </button>
+                  {!isPlaceholder && (
+                    <button
+                      type="button"
+                      onClick={() => setRevealed((prev) => !prev)}
+                      aria-label={revealed ? "Hide redeem code" : "Reveal redeem code"}
+                      className="inline-flex min-h-[44px] items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#d4cceb] transition-colors hover:text-[#e6c687]"
+                    >
+                      {revealed ? (
+                        <>
+                          <EyeOff className="h-3.5 w-3.5" /> Hide
+                        </>
+                      ) : (
+                        <>
+                          <Eye className="h-3.5 w-3.5" /> Reveal
+                        </>
+                      )}
+                    </button>
+                  )}
                 </div>
 
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                   <div className="flex-1 overflow-x-auto rounded-xl border border-[#a855f7]/30 bg-[#120d22] px-4 py-3.5 text-center sm:text-left">
                     <code className="font-mono text-base font-semibold tracking-[0.12em] text-[#fde6a6] sm:text-lg">
-                      {revealed ? codeValue : "•••• •••• •••• ••••"}
+                      {isPlaceholder
+                        ? "No live offer yet"
+                        : revealed
+                          ? codeValue
+                          : "•••• •••• •••• ••••"}
                     </code>
                   </div>
 
                   <button
                     type="button"
                     onClick={handleCopy}
-                    className="btn-gold-ghost inline-flex min-h-[52px] shrink-0 items-center justify-center gap-2 rounded-xl px-5 py-3 text-xs font-semibold uppercase tracking-[0.12em]"
+                    disabled={isPlaceholder}
+                    aria-disabled={isPlaceholder || undefined}
+                    className="btn-gold-ghost inline-flex min-h-[52px] shrink-0 items-center justify-center gap-2 rounded-xl px-5 py-3 text-xs font-semibold uppercase tracking-[0.12em] disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {copied ? (
                       <>
@@ -228,7 +242,13 @@ export function OfferSection({ offer, settings }: OfferSectionProps) {
                     ) : (
                       <>
                         <Copy className="h-4 w-4 text-[#e6c687]" />
-                        <span>{copyError ? "Select to Copy" : "Copy Code"}</span>
+                        <span>
+                          {isPlaceholder
+                            ? "No Code Yet"
+                            : copyError
+                              ? "Select to Copy"
+                              : "Copy Code"}
+                        </span>
                       </>
                     )}
                   </button>
@@ -236,8 +256,8 @@ export function OfferSection({ offer, settings }: OfferSectionProps) {
 
                 {isPlaceholder && (
                   <p className="mt-3 text-xs leading-relaxed text-[#e6c687]/90">
-                    This is a sample placeholder — no real code is shown here
-                    yet. When a real offer becomes available, its code will
+                    No redeem offer is live right now, so there is no code to
+                    copy yet. When a real offer opens, its code and dates will
                     appear here.
                   </p>
                 )}
@@ -259,7 +279,7 @@ export function OfferSection({ offer, settings }: OfferSectionProps) {
                   className="btn-royal-primary inline-flex min-h-[50px] flex-1 items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.14em] text-white"
                 >
                   <Download className="h-4 w-4 text-[#f5e1b5]" />
-                  Download App to Redeem
+                  {isPlaceholder ? "Download the App" : "Download App to Redeem"}
                 </a>
                 <a
                   href="#download"
@@ -269,7 +289,8 @@ export function OfferSection({ offer, settings }: OfferSectionProps) {
                 </a>
               </div>
 
-              {/* 7-Step Redemption Instructions */}
+              {/* 7-Step Redemption Instructions — only when a live offer exists */}
+              {!isPlaceholder && (
               <div className="mt-7 border-t border-white/10 pt-6">
                 <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-[#d9cff0]">
                   Redemption Instructions
@@ -292,6 +313,7 @@ export function OfferSection({ offer, settings }: OfferSectionProps) {
                   ))}
                 </ol>
               </div>
+              )}
 
               {/* Security Notice */}
               <div className="mt-6 flex items-start gap-3 rounded-2xl border border-[#a855f7]/25 bg-[#0e091b]/80 p-4 text-xs leading-relaxed text-[#b5a9d0]">
@@ -303,7 +325,7 @@ export function OfferSection({ offer, settings }: OfferSectionProps) {
                   This website never validates codes or unlocks courses on
                   its own. Every code is checked securely inside the
                   CARDEXIO Android app before a course opens.
-                  {offer?.redemptionLimitNote
+                  {!isPlaceholder && offer?.redemptionLimitNote
                     ? ` ${offer.redemptionLimitNote}`
                     : ""}
                 </div>
