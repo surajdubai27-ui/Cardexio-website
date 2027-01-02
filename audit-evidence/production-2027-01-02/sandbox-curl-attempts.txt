@@ -1,0 +1,7 @@
+# Sandbox curl attempts from audit environment (egress-restricted), 2027-01-02
+
+## https://cardexio-website.vercel.app/
+curl: (35) OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to cardexio-website.vercel.app:443 
+
+## https://cardexio.app/
+curl: (6) Could not resolve host: cardexio.app

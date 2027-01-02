@@ -9,6 +9,9 @@ interface FooterProps {
 }
 
 export function Footer({ settings }: FooterProps) {
+  const whatsappDigits = settings.supportWhatsapp
+    ? settings.supportWhatsapp.replace(/[^0-9]/g, "")
+    : "";
   return (
     <footer className="border-t border-white/10 bg-[#050507] pt-14 pb-28 lg:pb-12">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -29,6 +32,34 @@ export function Footer({ settings }: FooterProps) {
               <Download className="h-3.5 w-3.5 text-[#e6c687]" />
               Download APK (MediaFire)
             </a>
+            {(settings.supportEmail || whatsappDigits) && (
+              <div className="mt-5 space-y-2 text-sm text-[#b9aed4]">
+                {settings.supportEmail && (
+                  <p>
+                    Support:{" "}
+                    <a
+                      href={`mailto:${settings.supportEmail}`}
+                      className="text-[#e6c687] underline underline-offset-4 hover:text-white"
+                    >
+                      {settings.supportEmail}
+                    </a>
+                  </p>
+                )}
+                {whatsappDigits && (
+                  <p>
+                    WhatsApp:{" "}
+                    <a
+                      href={`https://wa.me/${whatsappDigits}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[#e6c687] underline underline-offset-4 hover:text-white"
+                    >
+                      {settings.supportWhatsapp}
+                    </a>
+                  </p>
+                )}
+              </div>
+            )}
           </div>
 
           <div className="md:col-span-4">
