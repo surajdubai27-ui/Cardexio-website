@@ -13,6 +13,7 @@ import {
 } from "@/lib/cashfree";
 import { enforceSameOrigin, hashClientIp, noStoreJson } from "@/lib/request-security";
 import { consumeRateLimit, rateLimitHeaders } from "@/lib/rate-limit";
+import { getSiteUrl } from "@/lib/site-url";
 
 const createPayloadSchema = z.object({
   planCode: z.string().trim().max(60).default(CARDEXIO_MONTHLY_PLAN.planCode),
@@ -78,9 +79,7 @@ export async function POST(req: NextRequest) {
     const firstChargeAt = new Date(
       Date.now() + CARDEXIO_MONTHLY_PLAN.firstDebitDelayDays * 24 * 60 * 60 * 1000
     );
-    const siteUrl =
-      process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
-      "https://cardexio-website.vercel.app";
+    const siteUrl = getSiteUrl();
 
     const payload = buildCreateSubscriptionPayload({
       student,

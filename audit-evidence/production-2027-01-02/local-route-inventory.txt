@@ -1,0 +1,12 @@
+/                  200
+/privacy           200
+/terms             200
+/subscription      200
+/refund            200
+/cancellation      200
+/support           200
+/learn             200
+/admin/login       200
+/robots.txt        200
+/sitemap.xml       200
+/api/health        200
