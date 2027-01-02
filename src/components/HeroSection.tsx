@@ -69,7 +69,7 @@ export function HeroSection({ settings }: HeroSectionProps) {
               <span>Official Android Learning Academy</span>
             </div>
 
-            <h1 className="mt-6 font-display text-[clamp(2.25rem,5.2vw,4.35rem)] font-semibold leading-[1.08] tracking-[0.04em]">
+            <h1 className="mt-5 font-display text-[clamp(1.9rem,5.2vw,4.35rem)] font-semibold leading-[1.08] tracking-[0.04em] sm:mt-6">
               {headlineLines.map((line, i) => (
                 <span
                   key={i}
@@ -89,7 +89,7 @@ export function HeroSection({ settings }: HeroSectionProps) {
             </p>
 
             {/* Primary Conversion Buttons */}
-            <div className="mt-9 flex w-full flex-col gap-3.5 sm:w-auto sm:flex-row sm:items-center">
+            <div className="mt-6 flex w-full flex-col gap-3.5 sm:mt-9 sm:w-auto sm:flex-row sm:items-center">
               <a
                 href={settings.apkDownloadUrl}
                 target="_blank"
